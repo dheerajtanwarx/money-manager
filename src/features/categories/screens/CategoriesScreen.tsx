@@ -3,7 +3,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { BigButton, Card, Chips, Field, Screen, Txt, confirmDelete, useToast } from '../../../components';
 import { font, spacing, touch, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
+import { t, catName } from '../../../i18n';
 import type { Category, Scope, TxType } from '../../../db/types';
 import { addCategory, listCategories, removeCategory, renameCategory, restoreCategory } from '../repo';
 import { useScopeLabel } from '../../settings/useScopeLabel';
@@ -73,7 +73,7 @@ export function CategoriesScreen() {
                 style={{ flex: 1, fontSize: font.md, color: c.text, minHeight: touch }} />
             ) : (
               <Pressable style={{ flex: 1, minHeight: touch, justifyContent: 'center' }} onPress={() => setEditing({ id: cat.id, name: cat.name })} accessibilityRole="button" accessibilityHint={t('categories.rename')}>
-                <Txt>{cat.name}{cat.archived ? `  (${t('categories.archived')})` : ''}</Txt>
+                <Txt>{catName(cat.name)}{cat.archived ? `  (${t('categories.archived')})` : ''}</Txt>
               </Pressable>
             )}
             {cat.archived ? (

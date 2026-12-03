@@ -9,6 +9,7 @@ export const DEFAULT_CATEGORIES: readonly { name: string; type: TxType; scope: S
 
 export const DEFAULT_SETTINGS: Readonly<Record<string, string>> = {
   theme: 'system',
+  language: 'en',
   reminderHour: '9',
   emiRemindDaysBefore: '3',
   rentOverdueAfterDays: '3',
@@ -17,5 +18,6 @@ export const DEFAULT_SETTINGS: Readonly<Record<string, string>> = {
   businessName: 'Rajasthan Kulfi Bhandar',
   openingBalance: '0',
   appLock: 'off',
+  biometric: '1',
   demoData: '0',
 };

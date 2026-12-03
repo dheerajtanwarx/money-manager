@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, AppState, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Navigation } from './src/app/Navigation';
@@ -7,15 +7,46 @@ import { UndoToast, Txt } from './src/components';
 import { getDb } from './src/db/client';
 import { useSettings } from './src/features/settings/store';
 import { useTheme } from './src/theme';
+import { setupNotifications } from './src/lib/notifications';
+import { syncAllTenants } from './src/features/rentals/repo';
+import { rescheduleAllReminders } from './src/features/settings/reminders';
+import { lockEnabled, useLock } from './src/features/settings/lock';
+import { shouldRelock } from './src/features/settings/logic';
+import { LockScreen } from './src/features/settings/components/LockScreen';
 
 function Root() {
-  const { c, isDark } = useTheme();
+  const { c } = useTheme();
   const loadSettings = useSettings((s) => s.load);
   const [state, setState] = useState<'loading' | 'ready' | Error>('loading');
+  const locked = useLock((s) => s.locked);
+  // Changing the language re-creates the screens so every title and label switches at once.
+  const language = useSettings((s) => s.values.language);
 
   useEffect(() => {
-    getDb().then(loadSettings).then(() => setState('ready')).catch((e: unknown) => setState(e instanceof Error ? e : new Error(String(e))));
+    getDb().then(loadSettings).then(() => {
+      if (lockEnabled()) useLock.getState().lock();
+      setState('ready');
+      // Refresh reminders in the background (dates may have passed since the last launch).
+      // Post any rent periods that started since the last launch, then refresh reminders.
+      void syncAllTenants()
+        .then(setupNotifications)
+        .then(rescheduleAllReminders)
+        .catch(() => undefined);
+    }).catch((e: unknown) => setState(e instanceof Error ? e : new Error(String(e))));
   }, [loadSettings]);
+
+  // Lock again after a minute in the background.
+  useEffect(() => {
+    let since: number | null = null;
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next === 'background') since = Date.now();
+      else if (next === 'active') {
+        if (lockEnabled() && shouldRelock(since, Date.now())) useLock.getState().lock();
+        since = null;
+      }
+    });
+    return () => sub.remove();
+  }, []);
 
   if (state !== 'ready') {
     return (
@@ -26,9 +57,10 @@ function Root() {
   }
   return (
     <>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
-      <Navigation />
+      <StatusBar style="light" />
+      <Navigation key={language} />
       <UndoToast />
+      {locked ? <LockScreen /> : null}
     </>
   );
 }

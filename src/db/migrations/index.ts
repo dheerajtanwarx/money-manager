@@ -2,6 +2,9 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { migration001 } from './001_init';
 import { migration002, migration002Categories, migration002Settings } from './002_daily_family';
 import { LEDGER_VIEW } from './ledgerView';
+import { migration003 } from './003_parties';
+import { migration004 } from './004_loans';
+import { migration005 } from './005_rentals';
 import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS } from '../defaults';
 import { newId } from '../../lib/id';
 
@@ -44,4 +47,7 @@ export const migrations: readonly Migration[] = [
       await addSettings(txn, migration002Settings);
     },
   },
+  { sql: migration003 },
+  { sql: migration004 },
+  { sql: migration005 },
 ];

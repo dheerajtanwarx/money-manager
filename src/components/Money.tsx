@@ -17,7 +17,7 @@ export function Money({ paise, tone, size = 'lg', signed, style, ...rest }: Mone
   const resolved = tone === 'auto' ? (paise < 0 ? 'out' : paise > 0 ? 'in' : undefined) : tone;
   const color = resolved === 'in' ? c.green : resolved === 'out' ? c.red : c.text;
   return (
-    <Txt bold color={color} style={[{ fontSize: font[size], fontVariant: ['tabular-nums'] }, style]} {...rest}>
+    <Txt bold color={color} style={[{ fontSize: font[size], fontWeight: '700', fontVariant: ['tabular-nums'] }, style]} {...rest}>
       {formatINR(paise, { signed })}
     </Txt>
   );

@@ -36,21 +36,21 @@ export function ReceiveMoneyScreen({ route, navigation }: RootScreenProps<'Recei
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg + 2 }} keyboardShouldPersistTaps="handled">
         <AmountDisplay expr={expr} active={keypad} tone="in" onPress={() => { Keyboard.dismiss(); setKeypad(true); }} />
         <SwitchRow label={t('family.needToReturn')} hint={t('family.needToReturnHint')} value={needToReturn} onChange={setNeedToReturn} />
         <DateField label={t('common.date')} value={date} onChange={setDate} />
         {!needToReturn ? (
           <View style={{ gap: spacing.sm }}>
-            <Txt variant="label">{t('common.mode')}</Txt>
+            <Txt variant="muted" style={{ fontWeight: '500' }}>{t('common.mode')}</Txt>
             <Chips options={MODES.map((m) => ({ value: m, label: t(`modes.${m}`) }))} value={mode} onChange={setMode} />
           </View>
         ) : null}
         <Field label={t('common.note')} value={note} onChangeText={setNote} onFocus={() => setKeypad(false)} />
       </ScrollView>
-      <View style={{ padding: spacing.md, gap: spacing.sm, backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border }}>
-        {keypad ? <AmountKeypad expr={expr} onChange={setExpr} /> : null}
+      <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.sm, gap: spacing.sm, backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border }}>
         <BigButton kind="green" label={t('common.save')} onPress={() => void save()} />
+        {keypad ? <AmountKeypad expr={expr} onChange={setExpr} /> : null}
       </View>
     </SafeAreaView>
   );

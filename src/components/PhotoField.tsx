@@ -3,7 +3,7 @@ import { Image, Pressable, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 import { Txt } from './Txt';
-import { BigButton } from './BigButton';
+import { Icon } from './Icon';
 import { radius, spacing, useTheme } from '../theme';
 import { t } from '../i18n';
 import { newId } from '../lib/id';
@@ -34,18 +34,24 @@ export function PhotoField({ value, onChange, label }: { value: string | null; o
 
   return (
     <View style={{ gap: spacing.sm }}>
-      <Txt variant="label">{label ?? t('form.billPhoto')}</Txt>
+      <Txt variant="muted" style={{ fontWeight: '500' }}>{label ?? t('form.billPhoto')}</Txt>
       {value ? (
         <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
-          <Image source={{ uri: value }} style={{ width: 96, height: 96, borderRadius: radius.md, backgroundColor: c.surfaceAlt }} />
+          <Image source={{ uri: value }} style={{ width: 72, height: 72, borderRadius: radius.md, backgroundColor: c.surfaceAlt }} />
           <Pressable onPress={() => onChange(null)} accessibilityRole="button" style={{ padding: spacing.md }}>
             <Txt bold color={c.red}>{t('form.removePhoto')}</Txt>
           </Pressable>
         </View>
       ) : (
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <BigButton kind="outline" label={t('form.camera')} onPress={() => void pick(true)} style={{ flex: 1 }} />
-          <BigButton kind="outline" label={t('form.gallery')} onPress={() => void pick(false)} style={{ flex: 1 }} />
+          {([['camera-outline', t('form.camera'), true], ['image-outline', t('form.gallery'), false]] as const).map(([icon, text, cam]) => (
+            <Pressable key={text} onPress={() => void pick(cam)} accessibilityRole="button" accessibilityLabel={text}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 40, paddingHorizontal: spacing.md,
+                borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.surfaceAlt : c.surface })}>
+              <Icon name={icon} size={20} color={c.primary} />
+              <Txt style={{ fontWeight: '500' }} color={c.primary}>{text}</Txt>
+            </Pressable>
+          ))}
         </View>
       )}
     </View>
