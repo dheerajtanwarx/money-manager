@@ -1,0 +1,105 @@
+import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { Pressable, SectionList, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import dayjs from 'dayjs';
+import { BigButton, Card, EmptyState, EntryRow, Money, StatusBadge, Txt, confirmDelete, useToast } from '../../../components';
+import { spacing, useTheme } from '../../../theme';
+import { t } from '../../../i18n';
+import { formatDate, monthKey } from '../../../lib/date';
+import { formatINR, sumPaise } from '../../../lib/money';
+import type { RootScreenProps } from '../../../app/types';
+import { deleteFamilyLoan, deleteFamilyMember, familyHistory, type FamilyEntry } from '../repo';
+import { deleteTx, restoreTx } from '../../expenses/repo';
+
+export function FamilyPersonScreen({ route, navigation }: RootScreenProps<'FamilyPerson'>) {
+  const { partyId, name } = route.params;
+  const { c } = useTheme();
+  const showToast = useToast((s) => s.show);
+  const [entries, setEntries] = useState<FamilyEntry[]>([]);
+
+  const load = useCallback(async () => setEntries(await familyHistory(partyId)), [partyId]);
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
+
+  const removePerson = useCallback(async () => {
+    if (!(await confirmDelete(undefined, t('family.deletePerson', { name })))) return;
+    await deleteFamilyMember(partyId);
+    navigation.goBack();
+  }, [name, navigation, partyId]);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      title: name,
+      headerRight: () => (
+        <Pressable onPress={() => void removePerson()} accessibilityRole="button" hitSlop={12}>
+          <Txt bold color={c.red}>{t('common.delete')}</Txt>
+        </Pressable>
+      ),
+    });
+  }, [navigation, name, removePerson, c.red]);
+
+  const sections = useMemo(() => {
+    const map = new Map<string, FamilyEntry[]>();
+    for (const e of entries) {
+      const k = monthKey(e.date);
+      map.set(k, [...(map.get(k) ?? []), e]);
+    }
+    return [...map.entries()].map(([month, data]) => ({ month, data, total: sumPaise(data.map((x) => x.amount)) }));
+  }, [entries]);
+
+  const total = sumPaise(entries.map((e) => e.amount));
+  const toReturn = sumPaise(entries.filter((e) => e.kind === 'loan').map((e) => Math.max(0, e.pending)));
+
+  const remove = async (e: FamilyEntry) => {
+    if (!(await confirmDelete())) return;
+    if (e.kind === 'gift') {
+      const row = await deleteTx(e.id);
+      if (row) showToast(t('common.deleted'), async () => { await restoreTx(row); await load(); });
+    } else {
+      await deleteFamilyLoan(e.id);
+    }
+    await load();
+  };
+
+  return (
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
+      <SectionList
+        sections={sections}
+        keyExtractor={(e) => e.kind + e.id}
+        ListHeaderComponent={
+          <View style={{ padding: spacing.lg }}>
+            <Card>
+              <View style={{ flexDirection: 'row' }}>
+                <View style={{ flex: 1 }}><Txt variant="muted">{t('family.total')}</Txt><Money paise={total} tone="in" size="xl" /></View>
+                <View style={{ flex: 1 }}><Txt variant="muted">{t('family.toReturn')}</Txt><Money paise={toReturn} tone={toReturn > 0 ? 'out' : undefined} size="xl" /></View>
+              </View>
+            </Card>
+          </View>
+        }
+        renderSectionHeader={({ section }) => (
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: c.surfaceAlt }}>
+            <Txt bold>{dayjs(section.month + '-01').format('MMMM YYYY')}</Txt>
+            <Money paise={section.total} tone="in" size="md" />
+          </View>
+        )}
+        renderItem={({ item }) => (
+          <EntryRow
+            title={item.note || (item.kind === 'gift' ? t('family.gift') : t('family.loan'))}
+            subtitle={formatDate(item.date)}
+            amount={item.amount}
+            direction="in"
+            onPress={item.kind === 'gift' ? () => navigation.navigate('TxForm', { type: 'income', id: item.id }) : undefined}
+            onLongPress={() => void remove(item)}
+            right={item.kind === 'loan'
+              ? (item.pending > 0 ? <StatusBadge status="due" label={t('family.pending', { amount: formatINR(item.pending) })} /> : <StatusBadge status="paid" label={t('family.returned')} />)
+              : undefined}
+          />
+        )}
+        ListEmptyComponent={<EmptyState message={t('family.emptyHistory')} />}
+      />
+      <View style={{ padding: spacing.md, backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border }}>
+        <BigButton kind="green" label={t('family.received')} onPress={() => navigation.navigate('ReceiveMoney', { partyId, name })} />
+      </View>
+    </SafeAreaView>
+  );
+}
