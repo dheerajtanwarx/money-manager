@@ -13,6 +13,7 @@ import { rescheduleAllReminders } from './src/features/settings/reminders';
 import { lockEnabled, useLock } from './src/features/settings/lock';
 import { shouldRelock } from './src/features/settings/logic';
 import { LockScreen } from './src/features/settings/components/LockScreen';
+import { runAutoBackupIfDue } from './src/features/settings/backupFiles';
 
 function Root() {
   const { c } = useTheme();
@@ -31,7 +32,9 @@ function Root() {
       void syncAllTenants()
         .then(setupNotifications)
         .then(rescheduleAllReminders)
-        .catch(() => undefined);
+        .catch(() => undefined)
+        // Automatic backup (if switched on and due) after everything else has loaded.
+        .finally(() => { setTimeout(() => void runAutoBackupIfDue(), 3000); });
     }).catch((e: unknown) => setState(e instanceof Error ? e : new Error(String(e))));
   }, [loadSettings]);
 
@@ -43,6 +46,7 @@ function Root() {
       else if (next === 'active') {
         if (lockEnabled() && shouldRelock(since, Date.now())) useLock.getState().lock();
         since = null;
+        void runAutoBackupIfDue();
       }
     });
     return () => sub.remove();

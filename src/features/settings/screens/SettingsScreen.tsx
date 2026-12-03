@@ -9,7 +9,7 @@ import { formatDate, formatDateTime, todayISO } from '../../../lib/date';
 import type { RootScreenProps } from '../../../app/types';
 import { settingNumber, useSettings } from '../store';
 import { biometricAvailable, disableLock, lockEnabled } from '../lock';
-import { backupAndShare, pickBackup, restoreWithSafetyCopy } from '../backupFiles';
+import { backupAndShare, chooseAutoBackupFolder, pickBackup, restoreWithSafetyCopy, runAutoBackupIfDue } from '../backupFiles';
 import { BackupError, backupCounts } from '../logic';
 import { clearDemo, seedDemo } from '../demo';
 import { rescheduleAllReminders, rescheduleBackupReminders } from '../reminders';
@@ -78,6 +78,24 @@ export function SettingsScreen({ navigation }: RootScreenProps<'Settings'>) {
     ]);
   };
 
+  const autoOn = values.autoBackup === '1';
+
+  const toggleAuto = async (on: boolean) => {
+    if (!on) { await set('autoBackup', '0'); return; }
+    // A folder is needed first; without one the backup would vanish with the app.
+    if (!values.autoBackupDir && !(await chooseAutoBackupFolder())) { Alert.alert(t('settings.autoFolderPickFailed')); return; }
+    await set('autoBackup', '1');
+    void runAutoBackupIfDue(true);
+  };
+
+  const autoNow = async () => {
+    setBusy(true);
+    try {
+      const r = await runAutoBackupIfDue(true);
+      if (r === 'done') toast(t('settings.autoDone', { folder: useSettings.getState().values.autoBackupDirName ?? '' }));
+    } finally { setBusy(false); }
+  };
+
   const toggleDemo = (on: boolean) => {
     if (on) {
       void (async () => {
@@ -139,9 +157,31 @@ export function SettingsScreen({ navigation }: RootScreenProps<'Settings'>) {
         <Txt variant="muted">{values.lastBackupAt ? t('settings.lastBackup', { date: formatDate(values.lastBackupAt.slice(0, 10)) }) : t('settings.neverBackedUp')}</Txt>
         <LinkRow icon="cloud-upload" label={t('settings.backupNow')} sub={t('settings.backupHint')} onPress={() => void doBackup()} disabled={busy} />
         <LinkRow icon="backup-restore" label={t('settings.restore')} onPress={() => void doRestore()} disabled={busy} />
+        <SwitchRow label={t('settings.backupPhotos')} hint={t('settings.backupPhotosHint')} value={values.backupPhotos !== '0'}
+          onChange={(v) => void set('backupPhotos', v ? '1' : '0')} />
         <SwitchRow label={t('settings.weeklyBackup')} hint={t('settings.weeklyBackupHint')} value={values.backupReminderWeekly !== '0'}
           onChange={async (v) => { await set('backupReminderWeekly', v ? '1' : '0'); void rescheduleBackupReminders().catch(() => undefined); }} />
-        <Txt variant="small">{t('settings.photosNote')}</Txt>
+      </Section>
+
+      <Section title={t('settings.autoBackup')}>
+        <SwitchRow label={t('settings.autoBackup')} hint={t('settings.autoBackupHint')} value={autoOn} onChange={(v) => void toggleAuto(v)} />
+        {autoOn ? (
+          <>
+            <Txt style={{ fontWeight: '500' }}>{t('settings.autoFreq')}</Txt>
+            <Chips value={values.autoBackupFreq === 'weekly' ? 'weekly' : 'daily'} onChange={(v) => void set('autoBackupFreq', v)}
+              options={[{ value: 'daily', label: t('settings.daily') }, { value: 'weekly', label: t('settings.weekly') }]} />
+            <LinkRow icon="folder-outline" label={t('settings.autoFolder')}
+              sub={values.autoBackupDirName ? `${values.autoBackupDirName} · ${t('settings.autoFolderChange')}` : t('settings.autoFolderNone')}
+              onPress={() => void chooseAutoBackupFolder()} disabled={busy} />
+            {values.autoBackupError === '1' ? (
+              <Txt color={c.red} style={{ fontWeight: '500' }}>{t('settings.autoFailed')}</Txt>
+            ) : (
+              <Txt variant="muted">{values.lastAutoBackupAt ? t('settings.autoLast', { date: formatDateTime(values.lastAutoBackupAt) }) : t('settings.autoNever')}</Txt>
+            )}
+            <LinkRow icon="play-circle-outline" label={t('settings.autoNow')} onPress={() => void autoNow()} disabled={busy || !values.autoBackupDir} />
+            <Txt variant="small">{t('settings.autoNote')}</Txt>
+          </>
+        ) : null}
       </Section>
 
       <Section title={t('settings.demo')}>
