@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useState } from 'react';
 import { Pressable, SectionList, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,10 +7,12 @@ import { BigButton, Card, EmptyState, EntryRow, Money, StatusBadge, Txt, confirm
 import { spacing, useTheme } from '../../../theme';
 import { t } from '../../../i18n';
 import { formatDate, monthKey } from '../../../lib/date';
-import { formatINR, sumPaise } from '../../../lib/money';
+import { sumPaise } from '../../../lib/money';
 import type { RootScreenProps } from '../../../app/types';
-import { deleteFamilyLoan, deleteFamilyMember, familyHistory, type FamilyEntry } from '../repo';
+import { familyHistory, type FamilyEntry } from '../repo';
 import { deleteTx, restoreTx } from '../../expenses/repo';
+import { deleteEntry, deleteParty, restoreEntry } from '../../parties/repo';
+import { LinkedNotes } from '../../notes/LinkedNotes';
 
 export function FamilyPersonScreen({ route, navigation }: RootScreenProps<'FamilyPerson'>) {
   const { partyId, name } = route.params;
@@ -23,7 +25,7 @@ export function FamilyPersonScreen({ route, navigation }: RootScreenProps<'Famil
 
   const removePerson = useCallback(async () => {
     if (!(await confirmDelete(undefined, t('family.deletePerson', { name })))) return;
-    await deleteFamilyMember(partyId);
+    await deleteParty(partyId);
     navigation.goBack();
   }, [name, navigation, partyId]);
 
@@ -32,23 +34,17 @@ export function FamilyPersonScreen({ route, navigation }: RootScreenProps<'Famil
       title: name,
       headerRight: () => (
         <Pressable onPress={() => void removePerson()} accessibilityRole="button" hitSlop={12}>
-          <Txt bold color={c.red}>{t('common.delete')}</Txt>
+          <Txt bold color={c.onBrand}>{t('common.delete')}</Txt>
         </Pressable>
       ),
     });
-  }, [navigation, name, removePerson, c.red]);
+  }, [navigation, name, removePerson, c.onBrand]);
 
-  const sections = useMemo(() => {
-    const map = new Map<string, FamilyEntry[]>();
-    for (const e of entries) {
-      const k = monthKey(e.date);
-      map.set(k, [...(map.get(k) ?? []), e]);
-    }
-    return [...map.entries()].map(([month, data]) => ({ month, data, total: sumPaise(data.map((x) => x.amount)) }));
-  }, [entries]);
+  const received = entries.filter((e) => e.kind !== 'returned');
+  const sections = groupByMonth(entries);
 
-  const total = sumPaise(entries.map((e) => e.amount));
-  const toReturn = sumPaise(entries.filter((e) => e.kind === 'loan').map((e) => Math.max(0, e.pending)));
+  const total = sumPaise(received.map((e) => e.amount));
+  const toReturn = Math.max(0, sumPaise(entries.map((e) => (e.kind === 'borrowed' ? e.amount : e.kind === 'returned' ? -e.amount : 0))));
 
   const remove = async (e: FamilyEntry) => {
     if (!(await confirmDelete())) return;
@@ -56,9 +52,15 @@ export function FamilyPersonScreen({ route, navigation }: RootScreenProps<'Famil
       const row = await deleteTx(e.id);
       if (row) showToast(t('common.deleted'), async () => { await restoreTx(row); await load(); });
     } else {
-      await deleteFamilyLoan(e.id);
+      const row = await deleteEntry(e.id);
+      if (row) showToast(t('common.deleted'), async () => { await restoreEntry(row); await load(); });
     }
     await load();
+  };
+
+  const open = (e: FamilyEntry) => {
+    if (e.kind === 'gift') navigation.navigate('TxForm', { type: 'income', id: e.id });
+    else navigation.navigate('PartyEntryForm', { partyId, kind: e.kind === 'borrowed' ? 'got' : 'gave', id: e.id });
   };
 
   return (
@@ -84,22 +86,34 @@ export function FamilyPersonScreen({ route, navigation }: RootScreenProps<'Famil
         )}
         renderItem={({ item }) => (
           <EntryRow
-            title={item.note || (item.kind === 'gift' ? t('family.gift') : t('family.loan'))}
+            title={item.note || t(item.kind === 'gift' ? 'family.gift' : item.kind === 'borrowed' ? 'family.loan' : 'family.returned')}
             subtitle={formatDate(item.date)}
             amount={item.amount}
-            direction="in"
-            onPress={item.kind === 'gift' ? () => navigation.navigate('TxForm', { type: 'income', id: item.id }) : undefined}
+            direction={item.kind === 'returned' ? 'out' : 'in'}
+            onPress={() => open(item)}
             onLongPress={() => void remove(item)}
-            right={item.kind === 'loan'
-              ? (item.pending > 0 ? <StatusBadge status="due" label={t('family.pending', { amount: formatINR(item.pending) })} /> : <StatusBadge status="paid" label={t('family.returned')} />)
-              : undefined}
+            right={item.kind === 'borrowed' ? <StatusBadge status="due" label={t('family.loan')} />
+              : item.kind === 'returned' ? <StatusBadge status="paid" label={t('family.returned')} /> : undefined}
           />
         )}
         ListEmptyComponent={<EmptyState message={t('family.emptyHistory')} />}
+        ListFooterComponent={<View style={{ padding: spacing.lg }}><LinkedNotes type="party" id={partyId} /></View>}
       />
-      <View style={{ padding: spacing.md, backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border }}>
-        <BigButton kind="green" label={t('family.received')} onPress={() => navigation.navigate('ReceiveMoney', { partyId, name })} />
+      <View style={{ flexDirection: 'row', gap: spacing.md, padding: spacing.md, backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border }}>
+        {toReturn > 0 ? (
+          <BigButton kind="red" label={t('family.returnMoney')} style={{ flex: 1 }} onPress={() => navigation.navigate('PartyEntryForm', { partyId, kind: 'gave' })} />
+        ) : null}
+        <BigButton kind="green" label={t('family.received')} style={{ flex: 1 }} onPress={() => navigation.navigate('ReceiveMoney', { partyId, name })} />
       </View>
     </SafeAreaView>
   );
+}
+
+function groupByMonth(entries: readonly FamilyEntry[]) {
+  const map = new Map<string, FamilyEntry[]>();
+  for (const e of entries) {
+    const k = monthKey(e.date);
+    map.set(k, [...(map.get(k) ?? []), e]);
+  }
+  return [...map.entries()].map(([month, data]) => ({ month, data, total: sumPaise(data.filter((x) => x.kind !== 'returned').map((x) => x.amount)) }));
 }

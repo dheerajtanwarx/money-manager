@@ -3,10 +3,15 @@ import { light, dark, type Palette } from './colors';
 import { useSettings } from '../features/settings/store';
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
-/** Large, readable sizes; minimum touch target 48dp. */
-export const font = { sm: 14, md: 16, lg: 18, xl: 22, xxl: 28, huge: 34 } as const;
+export const radius = { sm: 6, md: 8, lg: 16, pill: 999 } as const;
+/** Compact, consistent type scale (like Khatabook); minimum touch target stays 48dp. */
+export const font = { sm: 13, md: 15, lg: 17, xl: 20, xxl: 24, huge: 30 } as const;
 export const touch = 48;
+
+/** Soft card shadow instead of borders. */
+export const shadow = {
+  elevation: 2, shadowColor: '#0B1F44', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 },
+} as const;
 
 export type StatusKind = 'paid' | 'due' | 'overdue' | 'upcoming' | 'partial';
 

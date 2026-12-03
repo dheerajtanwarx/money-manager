@@ -8,8 +8,8 @@ export function StatusBadge({ status, label }: { status: StatusKind; label?: str
   const { c } = useTheme();
   const { fg, bg } = statusColors(c, status);
   return (
-    <View style={{ backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, alignSelf: 'flex-start' }}>
-      <Txt variant="small" bold color={fg}>{label ?? t(`status.${status}`)}</Txt>
+    <View style={{ backgroundColor: bg, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 2, alignSelf: 'flex-start' }}>
+      <Txt style={{ fontSize: 11, fontWeight: '700', letterSpacing: 0.3 }} color={fg}>{(label ?? t(`status.${status}`)).toUpperCase()}</Txt>
     </View>
   );
 }

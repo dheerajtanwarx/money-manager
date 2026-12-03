@@ -5,6 +5,7 @@
  *   - debt principal (lent/borrowed, incl. family money to be returned) is a balance movement and is excluded.
  * `title` is a short human label for list rows.
  */
+/** Version used by migration 002 (kept unchanged: shipped migrations are never edited). */
 export const LEDGER_VIEW = `
 DROP VIEW IF EXISTS v_ledger;
 CREATE VIEW v_ledger AS
@@ -31,3 +32,20 @@ CREATE VIEW v_ledger AS
     FROM debt_payments p JOIN debts d ON d.id = p.debt_id JOIN parties pa ON pa.id = d.party_id
    WHERE p.interest_part > 0;
 `;
+
+/**
+ * Version 2 (migration 005): rent collected is money "got" in a tenant's khata.
+ * Any non-interest "got" entry on a party linked to a tenant counts as Rent income,
+ * under the room's Home/Business scope. Rent charges ("gave") are not income until collected.
+ */
+export const LEDGER_VIEW_V2 = LEDGER_VIEW.replace(
+  `   WHERE p.interest_part > 0;`,
+  `   WHERE p.interest_part > 0
+  UNION ALL
+  SELECT e.date, 'income',
+         COALESCE((SELECT r.scope FROM tenants tn JOIN rooms r ON r.id = tn.room_id WHERE tn.party_id = e.party_id ORDER BY tn.move_in DESC LIMIT 1), 'home'),
+         e.amount, 'Rent', 'cash', pa.name, 'party_entries', e.id, e.created_at
+    FROM party_entries e JOIN parties pa ON pa.id = e.party_id
+   WHERE e.kind = 'got' AND e.is_interest = 0
+     AND EXISTS (SELECT 1 FROM tenants tn WHERE tn.party_id = e.party_id);`,
+);

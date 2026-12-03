@@ -4,7 +4,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BigButton, Card, Chips, DateField, EmptyState, EntryRow, Money, SearchBar, Txt, confirmDelete, useToast } from '../../../components';
 import { spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
+import { t, catName } from '../../../i18n';
 import { addDays, formatDate, monthEnd, monthKey, monthStart, startOfWeekISO, todayISO, type ISODate } from '../../../lib/date';
 import { sumPaise, type Paise } from '../../../lib/money';
 import type { Category, Scope, TxType } from '../../../db/types';
@@ -137,8 +137,8 @@ export function TxListScreen({ type }: { type: TxType }) {
         )}
         renderItem={({ item }) => (
           <EntryRow
-            title={item.note || item.party_name || item.category_name || t('common.category')}
-            subtitle={[item.category_name, item.party_name, t(`modes.${item.mode}`), item.scope === 'business' ? scopeLabel('business') : null, item.attachment_uri ? '📎' : null].filter(Boolean).join(' · ')}
+            title={item.note || item.party_name || catName(item.category_name) || t('common.category')}
+            subtitle={[catName(item.category_name), item.party_name, t(`modes.${item.mode}`), item.scope === 'business' ? scopeLabel('business') : null, item.attachment_uri ? '📎' : null].filter(Boolean).join(' · ')}
             amount={item.amount}
             direction={tone}
             onPress={() => nav.navigate('TxForm', { type, id: item.id })}

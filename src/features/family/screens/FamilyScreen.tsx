@@ -7,7 +7,8 @@ import { t } from '../../../i18n';
 import { monthKey, todayISO } from '../../../lib/date';
 import { sumPaise } from '../../../lib/money';
 import type { RootScreenProps } from '../../../app/types';
-import { addFamilyMember, listFamily, type FamilyMember } from '../repo';
+import { listFamily, type FamilyMember } from '../repo';
+import { addParty } from '../../parties/repo';
 
 export function FamilyScreen({ navigation }: RootScreenProps<'Family'>) {
   const { c } = useTheme();
@@ -23,7 +24,7 @@ export function FamilyScreen({ navigation }: RootScreenProps<'Family'>) {
 
   const save = async () => {
     const finalName = name.trim() || relation;
-    await addFamilyMember(finalName, relation, phone.trim() || null);
+    await addParty({ name: finalName, phone: phone.trim() || null, kind: 'family', relation });
     setName(''); setPhone(''); setAdding(false);
     await load();
   };

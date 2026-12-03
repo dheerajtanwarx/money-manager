@@ -1,26 +1,26 @@
 import React, { useCallback, useState } from 'react';
 import { FlatList, Modal, Pressable, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AmountDisplay, AmountKeypad, BigButton, Card, DateField, EmptyState, EntryRow, Money, Txt } from '../../../components';
-import { font, radius, spacing, touch, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
+import { AmountDisplay, AmountKeypad, BigButton, BottomBar, BrandHeader, CardLink, DateField, EmptyState, Icon, Money, OverlapCard, Txt, type IconName } from '../../../components';
+import { radius, spacing, useTheme } from '../../../theme';
+import { t, catName, type StringKey } from '../../../i18n';
 import { addDays, todayISO, type ISODate } from '../../../lib/date';
 import { evaluate } from '../../../lib/calc';
 import { toPaise, toRupees } from '../../../lib/money';
-import type { RootScreenProps } from '../../../app/types';
 import type { PayMode } from '../../../db/types';
 import { loadDay, type DayBook } from '../repo';
 import { settingNumber, useSettings } from '../../settings/store';
 import { useScopeLabel } from '../../settings/useScopeLabel';
 
-const SOURCE_LABEL: Record<string, string> = {
-  worker_payments: 'Workers', emi_payments: 'EMI', rent_payments: 'Rent', debt_payments: 'Udhaar',
+const SOURCE_LABEL: Record<string, StringKey> = {
+  worker_payments: 'more.staff', emi_payments: 'more.loans', rent_payments: 'more.rentals', debt_payments: 'modules.debts', party_entries: 'more.rentals',
 };
 
 /** Khatabook-style cashbook: one day at a time with automatic In / Out / balance totals. */
-export function DailyBookScreen({ navigation }: RootScreenProps<'DailyBook'>) {
+export function DailyBookScreen() {
   const { c } = useTheme();
+  const navigation = useNavigation();
   const scopeLabel = useScopeLabel();
   const settings = useSettings((s) => s.values);
   const setSetting = useSettings((s) => s.set);
@@ -43,63 +43,88 @@ export function DailyBookScreen({ navigation }: RootScreenProps<'DailyBook'>) {
   };
 
   const header = (
-    <View style={{ padding: spacing.lg, gap: spacing.md }}>
-      {/* Day switcher */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <ArrowButton label="◀" a11y={t('daily.prev')} onPress={() => setDate(addDays(date, -1))} />
-        <View style={{ flex: 1 }}><DateField value={date} onChange={setDate} shortcuts={false} /></View>
-        <ArrowButton label="▶" a11y={t('daily.next')} onPress={() => setDate(addDays(date, 1))} disabled={isToday} />
-      </View>
-
-      {/* Totals */}
-      <Card>
+    <View>
+      <OverlapCard>
         <View style={{ flexDirection: 'row' }}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Txt variant="muted">{t('daily.todayIn')}</Txt>
-            <Money paise={book?.dayIn ?? 0} tone="in" size="xl" />
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Txt variant="muted">{t('daily.todayOut')}</Txt>
-            <Money paise={book?.dayOut ?? 0} tone="out" size="xl" />
+          <Pressable onPress={() => { setOpeningExpr(opening ? String(toRupees(opening)) : ''); setOpeningModal(true); }} accessibilityRole="button" accessibilityHint={t('daily.setOpening')}
+            style={{ flex: 1, paddingVertical: spacing.md, paddingHorizontal: spacing.lg, gap: 2 }}>
+            <Money paise={book?.closingBalance ?? 0} tone="auto" size="xl" />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Txt variant="muted">{t('daily.totalBalance')}</Txt>
+              <Icon name="pencil-outline" size={14} color={c.textMuted} />
+            </View>
+          </Pressable>
+          <View style={{ flex: 1, paddingVertical: spacing.md, paddingHorizontal: spacing.lg, gap: 2, borderLeftWidth: 1, borderColor: c.border }}>
+            <Money paise={dayNet} tone="auto" size="xl" signed />
+            <Txt variant="muted">{t('daily.dayBalance')}</Txt>
           </View>
         </View>
-        <View style={{ height: 1, backgroundColor: c.border, marginVertical: spacing.md }} />
-        <Row label={t('daily.dayBalance')}><Money paise={dayNet} tone="auto" signed /></Row>
-        <Pressable onPress={() => { setOpeningExpr(opening ? String(toRupees(opening)) : ''); setOpeningModal(true); }} accessibilityRole="button" accessibilityHint={t('daily.setOpening')}>
-          <Row label={`${t('daily.totalBalance')} ✎`}><Money paise={book?.closingBalance ?? 0} tone="auto" size="xl" /></Row>
-        </Pressable>
-      </Card>
+        <CardLink label={t('reports.title')} onPress={() => navigation.navigate('Reports')} />
+      </OverlapCard>
 
-      <BigButton kind="outline" label={t('dashboard.quickSale')}
-        onPress={() => navigation.navigate('TxForm', { type: 'income', categoryName: 'Kulfi Sale', scope: 'business', date, title: t('form.todaysSale') })} />
+      {/* Day switcher */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingTop: spacing.md }}>
+        <ArrowButton icon="chevron-left" a11y={t('daily.prev')} onPress={() => setDate(addDays(date, -1))} />
+        <DateField value={date} onChange={setDate} shortcuts={false} compact />
+        <ArrowButton icon="chevron-right" a11y={t('daily.next')} onPress={() => setDate(addDays(date, 1))} disabled={isToday} />
+      </View>
+      <Pressable onPress={() => navigation.navigate('TxForm', { type: 'income', categoryName: 'Kulfi Sale', scope: 'business', date, title: t('form.todaysSale') })}
+        accessibilityRole="button" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: spacing.sm, paddingHorizontal: spacing.md }}>
+        <Icon name="ice-pop" size={18} color={c.accent} />
+        <Txt color={c.accent} style={{ fontWeight: '700', fontSize: 13, letterSpacing: 0.4 }}>{`+ ${t('form.todaysSale')}`.toUpperCase()}</Txt>
+      </Pressable>
+
+      {/* Column headings + day totals */}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: spacing.md, paddingBottom: 6 }}>
+        <Txt variant="label" style={{ flex: 1, paddingLeft: spacing.md }}>{t('common.entries', { n: book?.rows.length ?? 0 })}</Txt>
+        <View style={{ width: 96, alignItems: 'flex-end', paddingRight: spacing.sm }}>
+          <Txt variant="label">{t('daily.todayOut')}</Txt>
+          <Money paise={book?.dayOut ?? 0} color={c.red} size="sm" />
+        </View>
+        <View style={{ width: 96, alignItems: 'flex-end', paddingRight: spacing.sm }}>
+          <Txt variant="label">{t('daily.todayIn')}</Txt>
+          <Money paise={book?.dayIn ?? 0} color={c.green} size="sm" />
+        </View>
+      </View>
     </View>
   );
 
   return (
-    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
+    <SafeAreaView edges={['left', 'right']} style={{ flex: 1, backgroundColor: c.bg }}>
+      <BrandHeader />
       <FlatList
         data={book?.rows ?? []}
         keyExtractor={(r) => r.source + r.source_id}
         ListHeaderComponent={header}
-        renderItem={({ item }) => (
-          <EntryRow
-            title={item.title}
-            subtitle={[item.category, t(`modes.${item.mode as PayMode}`), item.scope === 'business' ? scopeLabel('business') : null,
-              item.source !== 'transactions' ? t('daily.autoEntry', { module: SOURCE_LABEL[item.source] ?? item.source }) : null].filter(Boolean).join(' · ')}
-            amount={item.amount}
-            direction={item.direction === 'income' ? 'in' : 'out'}
-            onPress={item.source === 'transactions' ? () => navigation.navigate('TxForm', { type: item.direction, id: item.source_id }) : undefined}
-          />
-        )}
-        ListEmptyComponent={<EmptyState message={t('daily.empty')} />}
+        renderItem={({ item }) => {
+          const out = item.direction !== 'income';
+          const sub = [catName(item.category), t(`modes.${item.mode as PayMode}`), item.scope === 'business' ? scopeLabel('business') : null,
+            item.source !== 'transactions' ? t('daily.autoEntry', { module: SOURCE_LABEL[item.source] ? t(SOURCE_LABEL[item.source]!) : item.source }) : null].filter(Boolean).join(' · ');
+          return (
+            <Pressable disabled={item.source !== 'transactions'} onPress={() => navigation.navigate('TxForm', { type: item.direction, id: item.source_id })}
+              accessibilityRole="button"
+              style={({ pressed }) => ({ flexDirection: 'row', marginHorizontal: spacing.md, marginBottom: 6, minHeight: 60, borderRadius: 8, overflow: 'hidden', backgroundColor: pressed ? c.surfaceAlt : c.surface })}>
+              <View style={{ flex: 1, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, justifyContent: 'center', gap: 2 }}>
+                <Txt numberOfLines={1} style={{ fontWeight: '500' }}>{item.title}</Txt>
+                <Txt variant="muted" numberOfLines={1} style={{ fontSize: 12 }}>{sub}</Txt>
+              </View>
+              <View style={{ width: 96, alignItems: 'flex-end', justifyContent: 'center', paddingRight: spacing.sm, backgroundColor: c.balanceBg }}>
+                {out ? <Money paise={item.amount} color={c.red} size="md" /> : null}
+              </View>
+              <View style={{ width: 96, alignItems: 'flex-end', justifyContent: 'center', paddingRight: spacing.sm }}>
+                {!out ? <Money paise={item.amount} color={c.green} size="md" /> : null}
+              </View>
+            </Pressable>
+          );
+        }}
+        ListEmptyComponent={<EmptyState icon="book-open-page-variant-outline" title="" message={t('daily.empty')} />}
         contentContainerStyle={{ paddingBottom: spacing.xl }}
       />
 
-      {/* Big OUT / IN buttons */}
-      <View style={{ flexDirection: 'row', gap: spacing.md, padding: spacing.md, backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border }}>
+      <BottomBar>
         <BigButton kind="red" label={t('daily.cashOut')} style={{ flex: 1 }} onPress={() => navigation.navigate('TxForm', { type: 'expense', date })} />
         <BigButton kind="green" label={t('daily.cashIn')} style={{ flex: 1 }} onPress={() => navigation.navigate('TxForm', { type: 'income', date })} />
-      </View>
+      </BottomBar>
 
       <Modal visible={openingModal} transparent animationType="slide" onRequestClose={() => setOpeningModal(false)}>
         <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: '#0007' }}>
@@ -119,21 +144,12 @@ export function DailyBookScreen({ navigation }: RootScreenProps<'DailyBook'>) {
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 40 }}>
-      <Txt variant="title">{label}</Txt>
-      {children}
-    </View>
-  );
-}
-
-function ArrowButton({ label, a11y, onPress, disabled }: { label: string; a11y: string; onPress: () => void; disabled?: boolean }) {
+function ArrowButton({ icon, a11y, onPress, disabled }: { icon: IconName; a11y: string; onPress: () => void; disabled?: boolean }) {
   const { c } = useTheme();
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y}
-      style={{ width: touch, height: touch, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, opacity: disabled ? 0.3 : 1 }}>
-      <Txt style={{ fontSize: font.lg }}>{label}</Txt>
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} hitSlop={6}
+      style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, opacity: disabled ? 0.3 : 1 }}>
+      <Icon name={icon} size={24} color={c.primary} />
     </Pressable>
   );
 }

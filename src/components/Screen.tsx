@@ -13,7 +13,7 @@ export interface ScreenProps {
 
 export function Screen({ children, scroll = true, footer, contentStyle }: ScreenProps) {
   const { c } = useTheme();
-  const content = [{ padding: spacing.lg, gap: spacing.lg }, contentStyle];
+  const content = [{ padding: spacing.md, gap: spacing.md }, contentStyle];
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
       {scroll ? (
@@ -24,7 +24,7 @@ export function Screen({ children, scroll = true, footer, contentStyle }: Screen
         <View style={[{ flex: 1 }, content]}>{children}</View>
       )}
       {footer ? (
-        <View style={{ padding: spacing.md, gap: spacing.md, flexDirection: 'row', backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border }}>
+        <View style={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 2, gap: spacing.md, flexDirection: 'row', backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border }}>
           {footer}
         </View>
       ) : null}

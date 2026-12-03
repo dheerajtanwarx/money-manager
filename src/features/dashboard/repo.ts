@@ -1,4 +1,7 @@
 import { getDb } from '../../db/client';
+import { partyTotals } from '../parties/repo';
+import { totalSalaryOwed } from '../workers/repo';
+import { rentDueSummary } from '../rentals/repo';
 import type { Paise } from '../../lib/money';
 import { addDays, monthEnd, monthKey, monthStart, type ISODate } from '../../lib/date';
 
@@ -21,7 +24,7 @@ async function totalsBetween(from: ISODate, to: ISODate) {
   );
 }
 
-export async function loadDashboard(today: ISODate, dueSoonDays: number): Promise<DashboardData> {
+export async function loadDashboard(today: ISODate, dueSoonDays: number, rentOverdueAfterDays = 3): Promise<DashboardData> {
   const db = await getDb();
   const empty = (): Totals => ({ income: 0, expense: 0 });
 
@@ -42,17 +45,10 @@ export async function loadDashboard(today: ISODate, dueSoonDays: number): Promis
            SUM(due_date BETWEEN ?1 AND ?2) AS sc, SUM(CASE WHEN due_date BETWEEN ?1 AND ?2 THEN bal END) AS sa
       FROM o WHERE bal > 0`, today, addDays(today, dueSoonDays));
 
-  const rent = await db.getFirstAsync<{ c: number; a: number }>(`
-    WITH o AS (
-      SELECT e.amount + e.carried_in - COALESCE((SELECT SUM(p.amount) FROM rent_payments p WHERE p.rent_entry_id = e.id), 0) AS bal
-        FROM rent_entries e JOIN tenants t ON t.id = e.tenant_id WHERE e.due_date <= ?
-    )
-    SELECT COUNT(*) AS c, SUM(bal) AS a FROM o WHERE bal > 0`, today);
+  const rent = await rentDueSummary(today, rentOverdueAfterDays);
 
-  // Principal outstanding only; interest is added once the Udhaar module lands.
-  const udhaar = await db.getAllAsync<{ direction: 'give' | 'take'; bal: number }>(`
-    SELECT d.direction, SUM(d.principal - COALESCE((SELECT SUM(p.amount - p.interest_part) FROM debt_payments p WHERE p.debt_id = d.id), 0)) AS bal
-      FROM debts d WHERE d.status = 'open' GROUP BY d.direction`);
+  const udhaar = await partyTotals();
+  const salaryOwed = await totalSalaryOwed(today);
 
   return {
     today: todayTotals,
@@ -60,10 +56,10 @@ export async function loadDashboard(today: ISODate, dueSoonDays: number): Promis
     alerts: {
       overdueEmis: emi?.oc ?? 0, overdueEmiAmount: emi?.oa ?? 0,
       emisDueSoon: emi?.sc ?? 0, emisDueSoonAmount: emi?.sa ?? 0,
-      rentsDue: rent?.c ?? 0, rentsDueAmount: rent?.a ?? 0,
-      salaryOwed: 0, // computed from worker ledgers in phase 3
-      udhaarGet: udhaar.find((r) => r.direction === 'give')?.bal ?? 0,
-      udhaarGive: udhaar.find((r) => r.direction === 'take')?.bal ?? 0,
+      rentsDue: rent.count, rentsDueAmount: rent.amount,
+      salaryOwed,
+      udhaarGet: udhaar.get,
+      udhaarGive: udhaar.give,
     },
   };
 }

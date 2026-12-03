@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Txt } from './Txt';
-import { Chips } from './Chips';
+import { Icon } from './Icon';
 import { radius, spacing, touch, useTheme } from '../theme';
 import { addDays, formatDate, todayISO, toISO, type ISODate } from '../lib/date';
 import { t } from '../i18n';
 
-/** Date picker showing DD/MM/YYYY, with Today / Yesterday shortcuts. */
-export function DateField({ value, onChange, label, shortcuts = true }: { value: ISODate; onChange: (d: ISODate) => void; label?: string; shortcuts?: boolean }) {
+/** Date button showing DD/MM/YYYY with a calendar icon; optional Today / Yesterday shortcuts. */
+export function DateField({ value, onChange, label, shortcuts = true, compact = false }: {
+  value: ISODate; onChange: (d: ISODate) => void; label?: string; shortcuts?: boolean; compact?: boolean;
+}) {
   const { c } = useTheme();
   const [iosOpen, setIosOpen] = useState(false);
   const today = todayISO();
@@ -23,22 +25,29 @@ export function DateField({ value, onChange, label, shortcuts = true }: { value:
     }
   };
 
-  const quick = value === today ? 'today' : value === yesterday ? 'yesterday' : 'other';
+  const shown = value === today ? `${t('common.today')}, ${formatDate(value)}` : value === yesterday ? `${t('common.yesterday')}, ${formatDate(value)}` : formatDate(value);
   return (
-    <View style={{ gap: spacing.sm }}>
-      {label ? <Txt variant="label">{label}</Txt> : null}
-      <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={`${label ?? t('common.date')} ${formatDate(value)}`}
-        style={{ minHeight: touch, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Txt style={{ fontSize: 20 }}>📅</Txt>
-        <Txt variant="title">{formatDate(value)}</Txt>
-      </Pressable>
-      {shortcuts ? (
-        <Chips
-          options={[{ value: 'today', label: t('common.today') }, { value: 'yesterday', label: t('common.yesterday') }]}
-          value={quick}
-          onChange={(v) => onChange(v === 'today' ? today : yesterday)}
-        />
-      ) : null}
+    <View style={{ gap: 6 }}>
+      {label ? <Txt variant="muted" style={{ fontWeight: '500' }}>{label}</Txt> : null}
+      <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center', flexWrap: 'wrap' }}>
+        <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={`${label ?? t('common.date')} ${formatDate(value)}`}
+          style={{ minHeight: compact ? 40 : touch, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface,
+            paddingHorizontal: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, alignSelf: 'flex-start' }}>
+          <Icon name="calendar-month-outline" size={20} color={c.primary} />
+          <Txt style={{ fontWeight: '500' }}>{shown}</Txt>
+          <Icon name="menu-down" size={20} color={c.textMuted} />
+        </Pressable>
+        {shortcuts && value !== today ? (
+          <Pressable onPress={() => onChange(today)} accessibilityRole="button" hitSlop={8} style={{ paddingHorizontal: spacing.sm, minHeight: 40, justifyContent: 'center' }}>
+            <Txt color={c.primary} style={{ fontWeight: '600' }}>{t('common.today')}</Txt>
+          </Pressable>
+        ) : null}
+        {shortcuts && value === today ? (
+          <Pressable onPress={() => onChange(yesterday)} accessibilityRole="button" hitSlop={8} style={{ paddingHorizontal: spacing.sm, minHeight: 40, justifyContent: 'center' }}>
+            <Txt color={c.primary} style={{ fontWeight: '600' }}>{t('common.yesterday')}</Txt>
+          </Pressable>
+        ) : null}
+      </View>
       {iosOpen && Platform.OS === 'ios' ? (
         <DateTimePicker value={new Date(value + 'T00:00:00')} mode="date" display="inline" onChange={(_, d) => { if (d) { onChange(toISO(d)); setIosOpen(false); } }} />
       ) : null}

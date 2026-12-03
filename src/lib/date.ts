@@ -1,7 +1,9 @@
 import dayjs, { type Dayjs } from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
+import relativeTime from 'dayjs/plugin/relativeTime';
 
 dayjs.extend(customParseFormat);
+dayjs.extend(relativeTime);
 
 /** Dates are stored as ISO "YYYY-MM-DD" strings and displayed as "DD/MM/YYYY". */
 export type ISODate = string;
@@ -96,4 +98,22 @@ export function startOfWeekISO(iso: ISODate): ISODate {
   const x = dayjs(iso);
   const dow = (x.day() + 6) % 7;
   return x.subtract(dow, 'day').format(ISO_FMT);
+}
+
+/** "8 seconds ago", "3 days ago" from an ISO timestamp. */
+export function fromNow(timestamp: string | null | undefined): string {
+  if (!timestamp) return '';
+  const x = dayjs(timestamp);
+  return x.isValid() ? x.fromNow() : '';
+}
+
+/** "05/12/2026 · 10:43 AM" for an ISO timestamp. */
+export function formatDateTime(timestamp: string): string {
+  return dayjs(timestamp).format('DD/MM/YYYY · hh:mm A');
+}
+
+/** "10:43 AM" for an ISO timestamp. */
+export function formatTime(timestamp: string): string {
+  const x = dayjs(timestamp);
+  return x.isValid() ? x.format('hh:mm A') : '';
 }

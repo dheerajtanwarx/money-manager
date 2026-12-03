@@ -3,7 +3,7 @@ import { Alert, Keyboard, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AmountDisplay, AmountKeypad, BigButton, Chips, DateField, Field, PhotoField, Txt, confirmDelete, useToast } from '../../../components';
 import { spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
+import { t, catName } from '../../../i18n';
 import { todayISO, type ISODate } from '../../../lib/date';
 import { evaluate } from '../../../lib/calc';
 import { toPaise, toRupees } from '../../../lib/money';
@@ -34,8 +34,12 @@ export function TxFormScreen({ route, navigation }: RootScreenProps<'TxForm'>) {
   const [categories, setCategories] = useState<Category[]>([]);
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: title ?? t(id ? (isIncome ? 'form.editIncome' : 'form.editExpense') : (isIncome ? 'form.newIncome' : 'form.newExpense')) });
-  }, [navigation, id, isIncome, title]);
+    const tone = isIncome ? c.green : c.red;
+    navigation.setOptions({
+      title: title ?? t(id ? (isIncome ? 'form.editIncome' : 'form.editExpense') : (isIncome ? 'form.newIncome' : 'form.newExpense')),
+      headerStyle: { backgroundColor: c.surface }, headerTintColor: tone, headerTitleStyle: { fontSize: 17, fontWeight: '600', color: tone },
+    });
+  }, [navigation, id, isIncome, title, c]);
 
   useEffect(() => {
     void (async () => {
@@ -86,8 +90,8 @@ export function TxFormScreen({ route, navigation }: RootScreenProps<'TxForm'>) {
   };
 
   return (
-    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: c.surface }}>
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg + 2 }} keyboardShouldPersistTaps="handled">
         <AmountDisplay expr={expr} active={keypad} tone={isIncome ? 'in' : 'out'} onPress={() => { Keyboard.dismiss(); setKeypad(true); }} />
 
         <Field
@@ -97,24 +101,24 @@ export function TxFormScreen({ route, navigation }: RootScreenProps<'TxForm'>) {
         />
 
         <View style={{ gap: spacing.sm }}>
-          <Txt variant="label">{t('form.scope')}</Txt>
+          <Txt variant="muted" style={{ fontWeight: '500' }}>{t('form.scope')}</Txt>
           <Chips options={[{ value: 'home', label: scopeLabel('home') }, { value: 'business', label: scopeLabel('business') }]} value={scope} onChange={onScope} />
         </View>
 
         <View style={{ gap: spacing.sm }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Txt variant="label">{t('common.category')}</Txt>
+            <Txt variant="muted" style={{ fontWeight: '500' }}>{t('common.category')}</Txt>
             <Pressable onPress={() => navigation.navigate('Categories')} accessibilityRole="button" hitSlop={12}>
               <Txt bold color={c.primary}>{t('common.edit')}</Txt>
             </Pressable>
           </View>
-          <Chips wrap options={visibleCats.map((x) => ({ value: x.id, label: x.name }))} value={categoryId ?? ''} onChange={(v) => setCategoryId(v === categoryId ? null : v)} />
+          <Chips wrap options={visibleCats.map((x) => ({ value: x.id, label: catName(x.name) }))} value={categoryId ?? ''} onChange={(v) => setCategoryId(v === categoryId ? null : v)} />
         </View>
 
         <DateField label={t('common.date')} value={date} onChange={setDate} />
 
         <View style={{ gap: spacing.sm }}>
-          <Txt variant="label">{t('common.mode')}</Txt>
+          <Txt variant="muted" style={{ fontWeight: '500' }}>{t('common.mode')}</Txt>
           <Chips options={MODES.map((m) => ({ value: m, label: t(`modes.${m}`) }))} value={mode} onChange={setMode} />
         </View>
 
@@ -123,9 +127,9 @@ export function TxFormScreen({ route, navigation }: RootScreenProps<'TxForm'>) {
         {id ? <BigButton kind="danger" label={t('common.delete')} onPress={() => void remove()} /> : null}
       </ScrollView>
 
-      <View style={{ padding: spacing.md, gap: spacing.sm, backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border }}>
-        {keypad ? <AmountKeypad expr={expr} onChange={setExpr} /> : null}
+      <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.sm, gap: spacing.sm, backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border }}>
         <BigButton kind={isIncome ? 'green' : 'red'} label={t('common.save')} onPress={() => void save()} />
+        {keypad ? <AmountKeypad expr={expr} onChange={setExpr} /> : null}
       </View>
     </SafeAreaView>
   );
