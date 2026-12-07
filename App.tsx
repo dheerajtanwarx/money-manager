@@ -13,6 +13,9 @@ import { rescheduleAllReminders } from './src/features/settings/reminders';
 import { lockEnabled, useLock } from './src/features/settings/lock';
 import { shouldRelock } from './src/features/settings/logic';
 import { LockScreen } from './src/features/settings/components/LockScreen';
+import * as Network from 'expo-network';
+import { runAutoBackupIfDue } from './src/features/settings/backupFiles';
+import { runCloudSync, startLiveSync } from './src/features/settings/cloudSync';
 
 function Root() {
   const { c } = useTheme();
@@ -31,7 +34,9 @@ function Root() {
       void syncAllTenants()
         .then(setupNotifications)
         .then(rescheduleAllReminders)
-        .catch(() => undefined);
+        .catch(() => undefined)
+        // Automatic backup (if switched on and due) after everything else has loaded.
+        .finally(() => { setTimeout(() => void runAutoBackupIfDue(), 3000); });
     }).catch((e: unknown) => setState(e instanceof Error ? e : new Error(String(e))));
   }, [loadSettings]);
 
@@ -43,7 +48,28 @@ function Root() {
       else if (next === 'active') {
         if (lockEnabled() && shouldRelock(since, Date.now())) useLock.getState().lock();
         since = null;
+        void runAutoBackupIfDue();
+        void runCloudSync();
       }
+    });
+    return () => sub.remove();
+  }, []);
+
+  // Live cloud sync: every change goes to MongoDB about a second later; changes made offline are sent
+  // when the internet comes back. The timer retries anything that failed (e.g. server was down).
+  useEffect(() => {
+    if (state !== 'ready') return;
+    const stop = startLiveSync();
+    const timer = setInterval(() => { if (AppState.currentState === 'active') void runCloudSync(); }, 60_000);
+    return () => { stop(); clearInterval(timer); };
+  }, [state]);
+
+  useEffect(() => {
+    let wasOnline = true;
+    const sub = Network.addNetworkStateListener((n) => {
+      const online = n.isConnected !== false && n.isInternetReachable !== false;
+      if (online && !wasOnline) void runCloudSync();
+      wasOnline = online;
     });
     return () => sub.remove();
   }, []);
