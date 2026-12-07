@@ -4,6 +4,7 @@
  */
 import { DatabaseSync } from 'node:sqlite';
 import { migrations } from '../db/migrations';
+import { installSyncTriggers } from '../db/sync';
 
 export interface TestDb {
   execAsync(sql: string): Promise<void>;
@@ -58,5 +59,6 @@ export async function createMigratedDb(): Promise<TestDb> {
     if (m.seed) await m.seed(db as never);
     await db.execAsync(`PRAGMA user_version = ${v + 1}`);
   }
+  await installSyncTriggers(db as never);
   return db;
 }

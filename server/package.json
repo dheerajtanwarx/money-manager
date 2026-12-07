@@ -1,0 +1,19 @@
+{
+  "name": "money-manager-sync-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Stores Money Manager backups in MongoDB. Holds MONGODB_URI so the app never has to.",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "start": "node --env-file=.env src/index.js",
+    "dev": "node --watch --env-file=.env src/index.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23",
+    "mongodb": "^7.10.0"
+  }
+}

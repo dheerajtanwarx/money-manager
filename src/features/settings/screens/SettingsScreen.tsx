@@ -1,8 +1,8 @@
-import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Alert, Pressable, ScrollView, Share, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
-import { Card, Chips, Icon, SectionTitle, SwitchRow, Txt, useToast } from '../../../components';
+import { BigButton, Card, Chips, Field, Icon, SectionTitle, Sheet, SwitchRow, Txt, useToast } from '../../../components';
 import { radius, spacing, touch, useTheme } from '../../../theme';
 import { LANGUAGES, t, type Language } from '../../../i18n';
 import { formatDate, formatDateTime, todayISO } from '../../../lib/date';
@@ -10,7 +10,8 @@ import type { RootScreenProps } from '../../../app/types';
 import { settingNumber, useSettings } from '../store';
 import { biometricAvailable, disableLock, lockEnabled } from '../lock';
 import { backupAndShare, chooseAutoBackupFolder, pickBackup, restoreWithSafetyCopy, runAutoBackupIfDue } from '../backupFiles';
-import { BackupError, backupCounts } from '../logic';
+import { BackupError, backupCounts, formatRecoveryCode } from '../logic';
+import { CloudError, cloudConfigured, fetchCloudBackup, onPendingChange, restoreFromCloud, runCloudSync, setCloudSync } from '../cloudSync';
 import { clearDemo, seedDemo } from '../demo';
 import { rescheduleAllReminders, rescheduleBackupReminders } from '../reminders';
 import { syncAllTenants } from '../../rentals/repo';
@@ -25,6 +26,12 @@ export function SettingsScreen({ navigation }: RootScreenProps<'Settings'>) {
   const toast = useToast((s) => s.show);
   const [busy, setBusy] = useState(false);
   const [lockOn, setLockOn] = useState(lockEnabled());
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [restoreOpen, setRestoreOpen] = useState(false);
+  const [codeInput, setCodeInput] = useState('');
+  const [pending, setPending] = useState(0);
+
+  useEffect(() => onPendingChange(setPending), []);
 
   useFocusEffect(useCallback(() => { setLockOn(lockEnabled()); }, []));
 
@@ -94,6 +101,56 @@ export function SettingsScreen({ navigation }: RootScreenProps<'Settings'>) {
       const r = await runAutoBackupIfDue(true);
       if (r === 'done') toast(t('settings.autoDone', { folder: useSettings.getState().values.autoBackupDirName ?? '' }));
     } finally { setBusy(false); }
+  };
+
+  const cloudOn = values.cloudSync === '1';
+
+  const toggleCloud = async (on: boolean) => {
+    setBusy(true);
+    try { await setCloudSync(on); } finally { setBusy(false); }
+  };
+
+  const cloudNow = async () => {
+    setBusy(true);
+    try {
+      const r = await runCloudSync();
+      if (r === 'done') toast(t('settings.cloudDone'));
+      else if (r === 'skipped' && pending > 0) Alert.alert(t('settings.cloudOffline'));
+      else if (r === 'skipped') toast(t('settings.cloudUpToDate'));
+    } finally { setBusy(false); }
+  };
+
+  const shareCode = () => {
+    const key = useSettings.getState().values.cloudSyncKey;
+    if (key) void Share.share({ message: `${t('app.name')} — ${t('settings.cloudCode')}: ${formatRecoveryCode(key)}` });
+  };
+
+  const cloudRestore = async () => {
+    let found;
+    setBusy(true);
+    try { found = await fetchCloudBackup(codeInput); } catch (e) {
+      const msg = e instanceof BackupError ? (e.reason === 'newer' ? 'settings.restoreNewer' : 'settings.restoreInvalid')
+        : e instanceof CloudError ? ({ badCode: 'settings.cloudBadCode', notFound: 'settings.cloudNotFound', offline: 'settings.cloudOffline',
+          server: 'settings.cloudServer', notConfigured: 'settings.cloudNotConfigured' } as const)[e.reason] : 'settings.cloudServer';
+      Alert.alert(t(msg));
+      return;
+    } finally { setBusy(false); }
+    const { key, backup } = found;
+    setRestoreOpen(false);
+    Alert.alert(t('settings.restoreTitle'), t('settings.restoreBody', { date: formatDateTime(backup.createdAt), ...backupCounts(backup) }), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('settings.restoreConfirm'), style: 'destructive', onPress: async () => {
+        setBusy(true);
+        try {
+          await restoreFromCloud(key, backup);
+          await load();
+          await syncAllTenants();
+          void rescheduleAllReminders().catch(() => undefined);
+          setCodeInput('');
+          toast(t('settings.restoreDone'));
+        } catch { Alert.alert(t('settings.restoreFailed')); } finally { setBusy(false); }
+      } },
+    ]);
   };
 
   const toggleDemo = (on: boolean) => {
@@ -183,6 +240,43 @@ export function SettingsScreen({ navigation }: RootScreenProps<'Settings'>) {
           </>
         ) : null}
       </Section>
+
+      <Section title={t('settings.cloud')}>
+        {cloudConfigured() ? (
+          <>
+            <SwitchRow label={t('settings.cloud')} hint={t('settings.cloudHint')} value={cloudOn} onChange={(v) => { if (!busy) void toggleCloud(v); }} />
+            {cloudOn ? (
+              <>
+                {values.cloudSyncError === '1' ? (
+                  <Txt color={c.red} style={{ fontWeight: '500' }}>{t('settings.cloudFailed')}</Txt>
+                ) : null}
+                <Txt variant="muted">
+                  {pending > 0 ? t('settings.cloudPending', { n: pending }) : t('settings.cloudUpToDate')}
+                  {values.lastCloudSyncAt ? ` · ${t('settings.cloudLast', { date: formatDateTime(values.lastCloudSyncAt) })}` : ''}
+                </Txt>
+                <LinkRow icon="cloud-sync" label={t('settings.cloudNow')} onPress={() => void cloudNow()} disabled={busy} />
+                <LinkRow icon="key-variant" label={t('settings.cloudCode')} sub={t('settings.cloudCodeHint')} onPress={() => setCodeOpen(true)} />
+              </>
+            ) : null}
+            <LinkRow icon="cloud-download" label={t('settings.cloudRestore')} onPress={() => setRestoreOpen(true)} disabled={busy} />
+            <Txt variant="small">{t('settings.cloudPhotosNote')}</Txt>
+          </>
+        ) : (
+          <Txt variant="muted">{t('settings.cloudNotConfigured')}</Txt>
+        )}
+      </Section>
+
+      <Sheet visible={codeOpen} onClose={() => setCodeOpen(false)} title={t('settings.cloudCode')}>
+        <Txt selectable style={{ fontSize: 17, fontWeight: '600', letterSpacing: 0.5 }}>{formatRecoveryCode(values.cloudSyncKey ?? '')}</Txt>
+        <Txt color={c.red}>{t('settings.cloudCodeWarn')}</Txt>
+        <BigButton label={t('settings.cloudCodeShare')} icon="share-variant" onPress={shareCode} />
+      </Sheet>
+
+      <Sheet visible={restoreOpen} onClose={() => setRestoreOpen(false)} title={t('settings.cloudRestore')}>
+        <Field label={t('settings.cloudRestoreEnter')} value={codeInput} onChangeText={setCodeInput}
+          autoCapitalize="none" autoCorrect={false} multiline placeholder="ab12cd34-…" />
+        <BigButton label={t('settings.cloudFetch')} icon="cloud-search" onPress={() => void cloudRestore()} disabled={busy || !codeInput.trim()} />
+      </Sheet>
 
       <Section title={t('settings.demo')}>
         <SwitchRow label={t('settings.demo')} hint={t('settings.demoHint')} value={values.demoData === '1'} onChange={toggleDemo} />

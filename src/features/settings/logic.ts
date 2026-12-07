@@ -8,6 +8,7 @@ export const BACKUP_APP_ID = 'money-manager';
 export const DEVICE_ONLY_SETTINGS: readonly string[] = [
   'appLock', 'pinHash', 'pinSalt', 'biometric', 'lastBackupAt', 'demoData',
   'autoBackup', 'autoBackupFreq', 'autoBackupDir', 'autoBackupDirName', 'lastAutoBackupAt', 'autoBackupError',
+  'cloudSync', 'cloudSyncKey', 'lastCloudSyncAt', 'cloudSyncError', 'cloudResetPending',
 ];
 
 export type Row = Record<string, string | number | null>;
@@ -171,3 +172,20 @@ export function lockoutSeconds(failures: number): number {
   if (failures < 5) return 0;
   return Math.min(900, 30 * 2 ** (Math.floor(failures / 5) - 1));
 }
+
+/* ---------- cloud backup ---------- */
+
+/** The sync key is 32 random bytes as 64 lowercase hex characters. */
+export const SYNC_KEY_PATTERN = /^[0-9a-f]{64}$/;
+
+/** Shown to the user in groups of 8, e.g. "ab12cd34-ef56…". */
+export function formatRecoveryCode(key: string): string {
+  return (key.match(/.{1,8}/g) ?? []).join('-');
+}
+
+/** Accepts a typed or pasted code (any case, with spaces / dashes). Returns the key, or null if it is not valid. */
+export function parseRecoveryCode(input: string): string | null {
+  const key = input.toLowerCase().replace(/[^0-9a-f]/g, '');
+  return SYNC_KEY_PATTERN.test(key) ? key : null;
+}
+

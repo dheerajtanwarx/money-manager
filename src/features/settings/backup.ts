@@ -1,10 +1,11 @@
 import { getDb } from '../../db/client';
+import { isInternalTable } from '../../db/sync';
 import { buildBackup, DEVICE_ONLY_SETTINGS, orderTables, type Backup, type Row } from './logic';
 
 async function tableNames(): Promise<string[]> {
   const db = await getDb();
   const rows = await db.getAllAsync<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name");
-  return rows.map((r) => r.name);
+  return rows.map((r) => r.name).filter((n) => !isInternalTable(n));
 }
 
 async function columns(table: string): Promise<string[]> {

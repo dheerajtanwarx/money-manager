@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import * as SQLite from 'expo-sqlite';
 import { migrations } from './migrations';
+import { installSyncTriggers } from './sync';
 
 export const DB_NAME = 'money-manager.db';
 
@@ -10,9 +11,11 @@ let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 export function getDb(): Promise<SQLite.SQLiteDatabase> {
   if (!dbPromise) {
     dbPromise = (async () => {
-      const db = await SQLite.openDatabaseAsync(DB_NAME);
+      // Change events let cloud sync send new entries right away.
+      const db = await SQLite.openDatabaseAsync(DB_NAME, { enableChangeListener: true });
       await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
       await migrate(db);
+      await installSyncTriggers(db);
       return db;
     })();
     dbPromise.catch(() => { dbPromise = null; });

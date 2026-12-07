@@ -1,6 +1,6 @@
 import {
   BackupError, attachmentName, autoBackupFileName, autoBackupsToDelete, backupCounts, buildBackup, collectAttachments, folderLabel,
-  isAutoBackupDue, isValidPin, lockoutSeconds, nextSundays, orderTables, parseBackup, remapAttachments, shouldRelock,
+  formatRecoveryCode, isAutoBackupDue, isValidPin, parseRecoveryCode, lockoutSeconds, nextSundays, orderTables, parseBackup, remapAttachments, shouldRelock,
 } from '../logic';
 
 describe('backup format', () => {
@@ -108,5 +108,20 @@ describe('automatic backup', () => {
   });
   test('readable folder name', () => {
     expect(folderLabel('content://com.android.externalstorage.documents/tree/primary%3ADownload%2FMoneyBackup')).toBe('Download/MoneyBackup');
+  });
+});
+
+describe('cloud backup', () => {
+  const key = 'ab12cd34'.repeat(8);
+  test('recovery code round trip, tolerant of case, spaces and dashes', () => {
+    const code = formatRecoveryCode(key);
+    expect(code.split('-')).toHaveLength(8);
+    expect(parseRecoveryCode(code)).toBe(key);
+    expect(parseRecoveryCode(` ${code.toUpperCase().replace(/-/g, ' ')} `)).toBe(key);
+  });
+  test('wrong length or characters are refused', () => {
+    expect(parseRecoveryCode(key.slice(0, 60))).toBeNull();
+    expect(parseRecoveryCode('')).toBeNull();
+    expect(parseRecoveryCode(key + 'ab')).toBeNull();
   });
 });
