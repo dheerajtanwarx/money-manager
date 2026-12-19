@@ -2,14 +2,14 @@ import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { BigButton, Card, DateField, Field, Icon, Money, Screen, SwitchRow, Txt, confirmDelete, useToast } from '../../../components';
 import { font, radius, spacing, touch, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { addDays, formatDate, todayISO, type ISODate } from '../../../lib/date';
-import { formatINR, toPaise, toRupees } from '../../../lib/money';
-import type { Worker } from '../../../db/types';
+import { t } from '@mm/core/i18n';
+import { addDays, formatDate, todayISO, type ISODate } from '@mm/core/lib/date';
+import { formatINR, toPaise, toRupees } from '@mm/core/lib/money';
+import type { Worker } from '@mm/core/db/types';
 import type { RootScreenProps } from '../../../app/types';
-import { deleteLeave, getLeave, getWorker, restoreLeave, saveLeave } from '../repo';
-import { absentRange, autoAbsentDays, leaveDeductionTotal } from '../logic';
-import { monthLabel } from '../format';
+import { deleteLeave, getLeave, getWorker, restoreLeave, saveLeave } from '@mm/core/features/workers/repo';
+import { absentRange, autoAbsentDays, leaveDeductionTotal } from '@mm/core/features/workers/logic';
+import { monthLabel } from '@mm/core/features/workers/format';
 
 export function WorkerLeaveScreen({ route, navigation }: RootScreenProps<'WorkerLeave'>) {
   const { workerId, id } = route.params;

@@ -3,9 +3,9 @@ import { FlatList, Pressable, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Avatar, BigButton, BrandHeader, CardLink, Chips, Divider, EmptyState, Fab, Field, HeaderTabs, Icon, Money, OverlapCard, SearchBar, Sheet, SplitStat, Txt } from '../../../components';
 import { spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { fromNow } from '../../../lib/date';
-import { addParty, listParties, partyTotals, type PartyFilter, type PartyRow, type PartySort } from '../repo';
+import { t } from '@mm/core/i18n';
+import { fromNow } from '@mm/core/lib/date';
+import { addParty, listParties, partyTotals, type PartyFilter, type PartyRow, type PartySort } from '@mm/core/features/parties/repo';
 import { remindOnWhatsApp, reminderText } from '../remind';
 import { useSettings } from '../../settings/store';
 

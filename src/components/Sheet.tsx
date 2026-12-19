@@ -2,7 +2,7 @@ import React from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native';
 import { Txt } from './Txt';
 import { radius, spacing, useTheme } from '../theme';
-import { t } from '../i18n';
+import { t } from '@mm/core/i18n';
 
 /** Bottom sheet for short forms and filters. Tap outside to close. */
 export function Sheet({ visible, onClose, title, children }: { visible: boolean; onClose: () => void; title: string; children: React.ReactNode }) {

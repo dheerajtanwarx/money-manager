@@ -1,5 +1,5 @@
 import type { NavigationProp } from '@react-navigation/native';
-import type { StringKey } from '../i18n';
+import type { StringKey } from '@mm/core/i18n';
 import type { IconName } from '../components/Icon';
 import type { RootStackParamList } from './types';
 

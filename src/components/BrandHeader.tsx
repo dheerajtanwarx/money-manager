@@ -7,7 +7,7 @@ import { Icon, type IconName } from './Icon';
 import { initials } from './Avatar';
 import { spacing, useTheme } from '../theme';
 import { useSettings } from '../features/settings/store';
-import { t } from '../i18n';
+import { t } from '@mm/core/i18n';
 
 /**
  * Blue top bar: business badge + name (tap to edit the profile) and optional icon actions.

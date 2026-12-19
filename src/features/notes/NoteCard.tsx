@@ -2,9 +2,9 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import { Icon, Txt } from '../../components';
 import { radius, spacing, useTheme } from '../../theme';
-import { t } from '../../i18n';
-import { formatDate } from '../../lib/date';
-import type { NoteRow } from './repo';
+import { t } from '@mm/core/i18n';
+import { formatDate } from '@mm/core/lib/date';
+import type { NoteRow } from '@mm/core/features/notes/repo';
 
 const LINK_ICON = { worker: 'account-hard-hat', party: 'account', tenant: 'home-account', loan: 'bank' } as const;
 

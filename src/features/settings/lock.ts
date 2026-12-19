@@ -1,9 +1,9 @@
 import { create } from 'zustand';
 import * as Crypto from 'expo-crypto';
 import * as LocalAuthentication from 'expo-local-authentication';
-import { t } from '../../i18n';
+import { t } from '@mm/core/i18n';
 import { useSettings } from './store';
-import { lockoutSeconds } from './logic';
+import { lockoutSeconds } from '@mm/core/features/settings/logic';
 
 interface LockState {
   locked: boolean;

@@ -8,14 +8,15 @@ import { getDb } from './src/db/client';
 import { useSettings } from './src/features/settings/store';
 import { useTheme } from './src/theme';
 import { setupNotifications } from './src/lib/notifications';
-import { syncAllTenants } from './src/features/rentals/repo';
+import { syncAllTenants } from '@mm/core/features/rentals/repo';
 import { rescheduleAllReminders } from './src/features/settings/reminders';
 import { lockEnabled, useLock } from './src/features/settings/lock';
-import { shouldRelock } from './src/features/settings/logic';
+import { shouldRelock } from '@mm/core/features/settings/logic';
 import { LockScreen } from './src/features/settings/components/LockScreen';
 import * as Network from 'expo-network';
 import { runAutoBackupIfDue } from './src/features/settings/backupFiles';
-import { runCloudSync, startLiveSync } from './src/features/settings/cloudSync';
+import { runSync, startLiveSync } from './src/features/sync/service';
+import { loadStoredAccount } from './src/features/account/api';
 
 function Root() {
   const { c } = useTheme();
@@ -26,7 +27,7 @@ function Root() {
   const language = useSettings((s) => s.values.language);
 
   useEffect(() => {
-    getDb().then(loadSettings).then(() => {
+    getDb().then(loadSettings).then(loadStoredAccount).then(() => {
       if (lockEnabled()) useLock.getState().lock();
       setState('ready');
       // Refresh reminders in the background (dates may have passed since the last launch).
@@ -49,18 +50,19 @@ function Root() {
         if (lockEnabled() && shouldRelock(since, Date.now())) useLock.getState().lock();
         since = null;
         void runAutoBackupIfDue();
-        void runCloudSync();
+        void runSync();
       }
     });
     return () => sub.remove();
   }, []);
 
-  // Live cloud sync: every change goes to MongoDB about a second later; changes made offline are sent
-  // when the internet comes back. The timer retries anything that failed (e.g. server was down).
+  // Live sync with the signed-in account: changes go out about a second later, changes from other devices
+  // come in on every round; offline changes are sent when the internet is back. The timer also picks up
+  // edits made on other devices (or the web) while this phone is open.
   useEffect(() => {
     if (state !== 'ready') return;
     const stop = startLiveSync();
-    const timer = setInterval(() => { if (AppState.currentState === 'active') void runCloudSync(); }, 60_000);
+    const timer = setInterval(() => { if (AppState.currentState === 'active') void runSync(); }, 60_000);
     return () => { stop(); clearInterval(timer); };
   }, [state]);
 
@@ -68,7 +70,7 @@ function Root() {
     let wasOnline = true;
     const sub = Network.addNetworkStateListener((n) => {
       const online = n.isConnected !== false && n.isInternetReachable !== false;
-      if (online && !wasOnline) void runCloudSync();
+      if (online && !wasOnline) void runSync();
       wasOnline = online;
     });
     return () => sub.remove();

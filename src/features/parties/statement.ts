@@ -1,10 +1,10 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import type { Party, PartyEntry } from '../../db/types';
-import { formatDate, todayISO } from '../../lib/date';
-import { formatINR } from '../../lib/money';
-import { t } from '../../i18n';
-import { partyBalance, withRunningBalance } from './logic';
+import type { Party, PartyEntry } from '@mm/core/db/types';
+import { formatDate, todayISO } from '@mm/core/lib/date';
+import { formatINR } from '@mm/core/lib/money';
+import { t } from '@mm/core/i18n';
+import { partyBalance, withRunningBalance } from '@mm/core/features/parties/logic';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch] ?? ch));
 

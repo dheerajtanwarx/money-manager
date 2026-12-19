@@ -4,6 +4,20 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["jest", "node"]
-  }
+    "types": [
+      "jest",
+      "node"
+    ],
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@mm/core/*": [
+        "./packages/core/src/*"
+      ]
+    }
+  },
+  "exclude": [
+    "node_modules",
+    "server",
+    "web"
+  ]
 }

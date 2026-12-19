@@ -3,10 +3,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, Txt } from '../../../components';
 import { spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
+import { t } from '@mm/core/i18n';
 import { useSettings } from '../store';
 import { authenticate, biometricAvailable, useLock, verifyPin } from '../lock';
-import { PIN_LENGTH } from '../logic';
+import { PIN_LENGTH } from '@mm/core/features/settings/logic';
 import { PinPad } from './PinPad';
 
 /** Covers the whole app until the PIN (or fingerprint) is entered. */

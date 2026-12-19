@@ -3,13 +3,13 @@ import { Alert, Keyboard, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AmountDisplay, AmountKeypad, BigButton, Chips, DateField, Field, SwitchRow, Txt, useToast } from '../../../components';
 import { spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { todayISO } from '../../../lib/date';
-import { evaluate } from '../../../lib/calc';
-import { toPaise } from '../../../lib/money';
-import type { PayMode } from '../../../db/types';
+import { t } from '@mm/core/i18n';
+import { todayISO } from '@mm/core/lib/date';
+import { evaluate } from '@mm/core/lib/calc';
+import { toPaise } from '@mm/core/lib/money';
+import type { PayMode } from '@mm/core/db/types';
 import type { RootScreenProps } from '../../../app/types';
-import { recordFamilyMoney } from '../repo';
+import { recordFamilyMoney } from '@mm/core/features/family/repo';
 
 const MODES: readonly PayMode[] = ['cash', 'upi', 'bank', 'card'];
 

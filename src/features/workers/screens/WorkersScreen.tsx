@@ -3,11 +3,11 @@ import { FlatList, Pressable, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Avatar, Chips, EmptyState, Fab, Money, SearchBar, Txt } from '../../../components';
 import { font, radius, spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { todayISO } from '../../../lib/date';
+import { t } from '@mm/core/i18n';
+import { todayISO } from '@mm/core/lib/date';
 import type { RootScreenProps } from '../../../app/types';
-import { workerSummaries, type WorkerSummary } from '../repo';
-import { salaryLabel } from '../format';
+import { workerSummaries, type WorkerSummary } from '@mm/core/features/workers/repo';
+import { salaryLabel } from '@mm/core/features/workers/format';
 
 export function WorkersScreen({ navigation }: RootScreenProps<'Workers'>) {
   const { c } = useTheme();

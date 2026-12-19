@@ -5,8 +5,8 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { Txt } from './Txt';
 import { Icon } from './Icon';
 import { radius, spacing, useTheme } from '../theme';
-import { t } from '../i18n';
-import { newId } from '../lib/id';
+import { t } from '@mm/core/i18n';
+import { newId } from '@mm/core/lib/id';
 
 /** Copy a picked image into the app's own folder so it survives cache clean-up and is included in backups later. */
 function persist(uri: string): string {

@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Txt, useToast } from '../../../components';
 import { spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
+import { t } from '@mm/core/i18n';
 import type { RootScreenProps } from '../../../app/types';
-import { PIN_LENGTH } from '../logic';
+import { PIN_LENGTH } from '@mm/core/features/settings/logic';
 import { setPin } from '../lock';
 import { PinPad } from '../components/PinPad';
 

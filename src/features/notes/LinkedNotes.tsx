@@ -3,8 +3,8 @@ import { Pressable, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Txt } from '../../components';
 import { spacing, useTheme } from '../../theme';
-import { t } from '../../i18n';
-import { listNotes, type LinkType, type NoteRow } from './repo';
+import { t } from '@mm/core/i18n';
+import { listNotes, type LinkType, type NoteRow } from '@mm/core/features/notes/repo';
 import { NoteCard } from './NoteCard';
 
 /** "Notes" section shown on a worker / party / tenant / loan page. */

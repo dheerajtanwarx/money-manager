@@ -3,10 +3,10 @@ import { FlatList, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Card, Chips, EmptyState, Fab, Icon, Money, ProgressBar, StatusBadge, Txt } from '../../../components';
 import { font, radius, spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { formatDate, monthEnd, monthKey, monthStart, todayISO } from '../../../lib/date';
+import { t } from '@mm/core/i18n';
+import { formatDate, monthEnd, monthKey, monthStart, todayISO } from '@mm/core/lib/date';
 import type { RootScreenProps } from '../../../app/types';
-import { listLoanDetails, type LoanDetail } from '../repo';
+import { listLoanDetails, type LoanDetail } from '@mm/core/features/emi/repo';
 import { settingNumber, useSettings } from '../../settings/store';
 
 export function LoansScreen({ navigation }: RootScreenProps<'Loans'>) {

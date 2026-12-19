@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { getDb } from '../../db/client';
-import { DEFAULT_SETTINGS } from '../../db/defaults';
-import { setLanguage } from '../../i18n';
+import { DEFAULT_SETTINGS } from '@mm/core/db/defaults';
+import { setLanguage } from '@mm/core/i18n';
 
 interface SettingsState {
   values: Record<string, string>;

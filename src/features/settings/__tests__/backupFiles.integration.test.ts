@@ -1,7 +1,9 @@
-import { createMigratedDb, type TestDb } from '../../../test/sqliteAdapter';
+import { createMigratedDb, type TestDb } from '@mm/core/test/sqliteAdapter';
 
 let db: TestDb;
+// The settings store uses the app's db/client; the shared repositories use the core provider.
 jest.mock('../../../db/client', () => ({ getDb: async () => db }));
+jest.mock('@mm/core/db/adapter', () => ({ getDb: async () => db, setDbProvider: () => undefined }));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 jest.mock('expo-file-system', () => require('../../../test/fakeFileSystem'));
 jest.mock('expo-sharing', () => ({ shareAsync: jest.fn() }));
@@ -11,9 +13,9 @@ jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
 import { fakeFs, File } from '../../../test/fakeFileSystem';
 import { useSettings } from '../store';
 import { buildBackup, chooseAutoBackupFolder, restoreWithSafetyCopy, runAutoBackupIfDue } from '../backupFiles';
-import { parseBackup } from '../logic';
-import { insertTx } from '../../expenses/repo';
-import * as dateLib from '../../../lib/date';
+import { parseBackup } from '@mm/core/features/settings/logic';
+import { insertTx } from '@mm/core/features/expenses/repo';
+import * as dateLib from '@mm/core/lib/date';
 /* eslint-enable import/first */
 
 const PHOTO = 'file:///app/files/attachments/bill1.jpg';

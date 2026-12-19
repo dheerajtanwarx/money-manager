@@ -1,11 +1,11 @@
 import { replaceReminders, type Reminder } from '../../lib/notifications';
-import { formatDate, todayISO } from '../../lib/date';
-import { formatINR } from '../../lib/money';
-import { t } from '../../i18n';
+import { formatDate, todayISO } from '@mm/core/lib/date';
+import { formatINR } from '@mm/core/lib/money';
+import { t } from '@mm/core/i18n';
 import { getDb } from '../../db/client';
-import { DEFAULT_SETTINGS } from '../../db/defaults';
-import { listLoanDetails } from './repo';
-import { reminderDates } from './logic';
+import { DEFAULT_SETTINGS } from '@mm/core/db/defaults';
+import { listLoanDetails } from '@mm/core/features/emi/repo';
+import { reminderDates } from '@mm/core/features/emi/logic';
 
 /** How many upcoming unpaid EMIs per loan get reminders (keeps well under Android's alarm limit). */
 const AHEAD = 2;

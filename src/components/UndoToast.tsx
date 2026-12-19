@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { create } from 'zustand';
 import { Txt } from './Txt';
 import { radius, spacing, useTheme } from '../theme';
-import { t } from '../i18n';
+import { t } from '@mm/core/i18n';
 
 interface ToastState {
   message: string | null;

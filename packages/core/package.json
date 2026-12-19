@@ -1,0 +1,10 @@
+{
+  "name": "@mm/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Money Manager business logic shared by the Android app, the web app and the server: money/date rules, SQLite schema and migrations, repositories, v_ledger, sync engine. No React Native or Expo imports. Relative imports use .ts extensions so Node runs it directly.",
+  "dependencies": {
+    "dayjs": "^1.11.23"
+  }
+}

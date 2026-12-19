@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BigButton, Field, Screen } from '../../../components';
-import { t } from '../../../i18n';
+import { t } from '@mm/core/i18n';
 import type { RootScreenProps } from '../../../app/types';
 import { useSettings } from '../store';
 

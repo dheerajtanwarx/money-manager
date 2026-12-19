@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { Icon, type IconName } from './Icon';
 import { font, radius, spacing, useTheme } from '../theme';
-import { t } from '../i18n';
+import { t } from '@mm/core/i18n';
 
 /** Rounded search box with a magnifier, and optional icon buttons on the right (filter, PDF…). */
 export function SearchBar({ value, onChangeText, placeholder, actions }: {

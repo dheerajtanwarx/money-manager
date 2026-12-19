@@ -2,11 +2,11 @@ import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { View } from 'react-native';
 import { BigButton, Card, DateField, Money, Screen, SwitchRow, Txt } from '../../../components';
 import { spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { todayISO, type ISODate } from '../../../lib/date';
+import { t } from '@mm/core/i18n';
+import { todayISO, type ISODate } from '@mm/core/lib/date';
 import type { RootScreenProps } from '../../../app/types';
-import { getTenant, moveOut, pendingDuesFor } from '../repo';
-import { moveOutSettlement } from '../logic';
+import { getTenant, moveOut, pendingDuesFor } from '@mm/core/features/rentals/repo';
+import { moveOutSettlement } from '@mm/core/features/rentals/logic';
 import { rescheduleRentReminders } from '../reminders';
 
 export function MoveOutScreen({ route, navigation }: RootScreenProps<'MoveOut'>) {

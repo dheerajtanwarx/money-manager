@@ -1,7 +1,7 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { Scope, TxType } from '../db/types';
-import type { ISODate } from '../lib/date';
+import type { Scope, TxType } from '@mm/core/db/types';
+import type { ISODate } from '@mm/core/lib/date';
 
 export type TabParamList = {
   HomeTab: undefined;
@@ -43,6 +43,9 @@ export type RootStackParamList = {
   Reports: undefined;
   Settings: undefined;
   SetPin: undefined;
+  SignIn: { mode?: 'signIn' | 'signUp' } | undefined;
+  ForgotPassword: { email?: string } | undefined;
+  Account: { link?: boolean } | undefined;
 };
 
 export type RootScreenProps<K extends keyof RootStackParamList> = NativeStackScreenProps<RootStackParamList, K>;

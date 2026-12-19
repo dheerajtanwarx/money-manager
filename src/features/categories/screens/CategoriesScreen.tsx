@@ -3,9 +3,9 @@ import { Pressable, TextInput, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { BigButton, Card, Chips, Field, Screen, Txt, confirmDelete, useToast } from '../../../components';
 import { font, spacing, touch, useTheme } from '../../../theme';
-import { t, catName } from '../../../i18n';
-import type { Category, Scope, TxType } from '../../../db/types';
-import { addCategory, listCategories, removeCategory, renameCategory, restoreCategory } from '../repo';
+import { t, catName } from '@mm/core/i18n';
+import type { Category, Scope, TxType } from '@mm/core/db/types';
+import { addCategory, listCategories, removeCategory, renameCategory, restoreCategory } from '@mm/core/features/categories/repo';
 import { useScopeLabel } from '../../settings/useScopeLabel';
 
 type Group = 'expense-home' | 'expense-business' | 'income';

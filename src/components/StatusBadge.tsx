@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { Txt } from './Txt';
 import { radius, spacing, statusColors, useTheme, type StatusKind } from '../theme';
-import { t } from '../i18n';
+import { t } from '@mm/core/i18n';
 
 export function StatusBadge({ status, label }: { status: StatusKind; label?: string }) {
   const { c } = useTheme();

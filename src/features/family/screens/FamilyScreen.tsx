@@ -3,12 +3,12 @@ import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { BigButton, Card, Chips, EmptyState, Field, Money, Screen, Txt } from '../../../components';
 import { spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { monthKey, todayISO } from '../../../lib/date';
-import { sumPaise } from '../../../lib/money';
+import { t } from '@mm/core/i18n';
+import { monthKey, todayISO } from '@mm/core/lib/date';
+import { sumPaise } from '@mm/core/lib/money';
 import type { RootScreenProps } from '../../../app/types';
-import { listFamily, type FamilyMember } from '../repo';
-import { addParty } from '../../parties/repo';
+import { listFamily, type FamilyMember } from '@mm/core/features/family/repo';
+import { addParty } from '@mm/core/features/parties/repo';
 
 export function FamilyScreen({ navigation }: RootScreenProps<'Family'>) {
   const { c } = useTheme();

@@ -1,7 +1,7 @@
 import { Alert, Linking } from 'react-native';
-import { t } from '../../i18n';
-import { formatINR, type Paise } from '../../lib/money';
-import { whatsappNumber } from './logic';
+import { t } from '@mm/core/i18n';
+import { formatINR, type Paise } from '@mm/core/lib/money';
+import { whatsappNumber } from '@mm/core/features/parties/logic';
 
 export function reminderText(name: string, balance: Paise, business: string): string {
   const key = balance >= 0 ? 'parties.remindMessage' : 'parties.remindMessageGive';

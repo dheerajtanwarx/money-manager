@@ -1,11 +1,11 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import type { Worker, WorkerLeave, WorkerPayment } from '../../db/types';
-import { formatDate, todayISO } from '../../lib/date';
-import { formatINR } from '../../lib/money';
-import { t } from '../../i18n';
-import { workerLedger } from './logic';
-import { monthLabel, paymentKindLabel, salaryLabel } from './format';
+import type { Worker, WorkerLeave, WorkerPayment } from '@mm/core/db/types';
+import { formatDate, todayISO } from '@mm/core/lib/date';
+import { formatINR } from '@mm/core/lib/money';
+import { t } from '@mm/core/i18n';
+import { workerLedger } from '@mm/core/features/workers/logic';
+import { monthLabel, paymentKindLabel, salaryLabel } from '@mm/core/features/workers/format';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch] ?? ch));
 

@@ -3,10 +3,10 @@ import { SectionList, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Chips, DateField, EmptyState, Fab, SearchBar, Txt, confirmDelete, useToast } from '../../../components';
 import { spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { addDays, formatDate, monthEnd, monthKey, monthStart, startOfWeekISO, todayISO, type ISODate } from '../../../lib/date';
+import { t } from '@mm/core/i18n';
+import { addDays, formatDate, monthEnd, monthKey, monthStart, startOfWeekISO, todayISO, type ISODate } from '@mm/core/lib/date';
 import type { RootScreenProps } from '../../../app/types';
-import { deleteNote, listNotes, restoreNote, type LinkType, type NoteRow } from '../repo';
+import { deleteNote, listNotes, restoreNote, type LinkType, type NoteRow } from '@mm/core/features/notes/repo';
 import { NoteCard } from '../NoteCard';
 
 type Period = 'all' | 'today' | 'week' | 'month' | 'custom';

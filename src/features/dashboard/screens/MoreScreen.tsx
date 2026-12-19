@@ -3,7 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { BrandHeader, Card, Group, Icon, ListItem, ModuleGrid, SectionTitle, Txt } from '../../../components';
 import { spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
+import { t } from '@mm/core/i18n';
 import { MODULES, openModule, type TileKey } from '../../../app/modules';
 import { useSettings } from '../../settings/store';
 import { initials } from '../../../components/Avatar';

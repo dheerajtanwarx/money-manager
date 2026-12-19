@@ -1,6 +1,6 @@
 import { useSettings } from './store';
-import { t } from '../../i18n';
-import type { Scope } from '../../db/types';
+import { t } from '@mm/core/i18n';
+import type { Scope } from '@mm/core/db/types';
 
 /** "Home" or the business name (e.g. "Rajasthan Kulfi Bhandar"). */
 export function useScopeLabel(): (s: Scope) => string {

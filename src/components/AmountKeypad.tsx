@@ -3,9 +3,9 @@ import { Pressable, View } from 'react-native';
 import { Txt } from './Txt';
 import { Icon } from './Icon';
 import { spacing, useTheme } from '../theme';
-import { evaluate, hasOperator, pressKey } from '../lib/calc';
-import { formatINR, toPaise } from '../lib/money';
-import { t } from '../i18n';
+import { evaluate, hasOperator, pressKey } from '@mm/core/lib/calc';
+import { formatINR, toPaise } from '@mm/core/lib/money';
+import { t } from '@mm/core/i18n';
 
 const ROWS = [
   ['1', '2', '3', '×'],

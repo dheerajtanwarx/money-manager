@@ -3,12 +3,12 @@ import { Alert, Keyboard, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AmountDisplay, AmountKeypad, BigButton, DateField, Field, PhotoField, confirmDelete, useToast } from '../../../components';
 import { spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { todayISO } from '../../../lib/date';
-import { evaluate } from '../../../lib/calc';
-import { toPaise, toRupees } from '../../../lib/money';
+import { t } from '@mm/core/i18n';
+import { todayISO } from '@mm/core/lib/date';
+import { evaluate } from '@mm/core/lib/calc';
+import { toPaise, toRupees } from '@mm/core/lib/money';
 import type { RootScreenProps } from '../../../app/types';
-import { addEntry, deleteEntry, getEntry, getParty, restoreEntry, updateEntry } from '../repo';
+import { addEntry, deleteEntry, getEntry, getParty, restoreEntry, updateEntry } from '@mm/core/features/parties/repo';
 
 /** "You gave ₹" / "You got ₹" entry for one party, with calculator keypad. */
 export function PartyEntryFormScreen({ route, navigation }: RootScreenProps<'PartyEntryForm'>) {

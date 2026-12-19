@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { BigButton, Card, Chips, DateField, Field, Screen, SwitchRow, Txt } from '../../../components';
 import { spacing } from '../../../theme';
-import { t } from '../../../i18n';
-import { todayISO, type ISODate } from '../../../lib/date';
-import type { PartyKind } from '../../../db/types';
+import { t } from '@mm/core/i18n';
+import { todayISO, type ISODate } from '@mm/core/lib/date';
+import type { PartyKind } from '@mm/core/db/types';
 import type { RootScreenProps } from '../../../app/types';
-import { deleteParty, getParty, updateParty } from '../repo';
+import { deleteParty, getParty, updateParty } from '@mm/core/features/parties/repo';
 
 export function PartySettingsScreen({ route, navigation }: RootScreenProps<'PartySettings'>) {
   const { partyId } = route.params;

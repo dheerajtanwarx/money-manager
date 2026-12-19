@@ -2,10 +2,10 @@ import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { BigButton, DateField, Field, Icon, Screen, SearchBar, Sheet, Txt, confirmDelete, useToast } from '../../../components';
 import { radius, spacing, touch, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { todayISO } from '../../../lib/date';
+import { t } from '@mm/core/i18n';
+import { todayISO } from '@mm/core/lib/date';
 import type { RootScreenProps } from '../../../app/types';
-import { deleteNote, getNote, linkTargets, restoreNote, saveNote, type LinkTarget, type LinkType } from '../repo';
+import { deleteNote, getNote, linkTargets, restoreNote, saveNote, type LinkTarget, type LinkType } from '@mm/core/features/notes/repo';
 
 export function NoteFormScreen({ route, navigation }: RootScreenProps<'NoteForm'>) {
   const { id } = route.params;

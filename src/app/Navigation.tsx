@@ -4,7 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { RootStackParamList, TabParamList } from './types';
 import { useTheme } from '../theme';
-import { t } from '../i18n';
+import { t } from '@mm/core/i18n';
 import { Icon, type IconName } from '../components';
 import { DashboardScreen } from '../features/dashboard/screens/DashboardScreen';
 import { MoreScreen } from '../features/dashboard/screens/MoreScreen';
@@ -39,6 +39,9 @@ import { WorkerFormScreen } from '../features/workers/screens/WorkerFormScreen';
 import { WorkerDetailScreen } from '../features/workers/screens/WorkerDetailScreen';
 import { WorkerPaymentScreen } from '../features/workers/screens/WorkerPaymentScreen';
 import { WorkerLeaveScreen } from '../features/workers/screens/WorkerLeaveScreen';
+import { SignInScreen } from '../features/account/screens/SignInScreen';
+import { ForgotPasswordScreen } from '../features/account/screens/ForgotPasswordScreen';
+import { AccountScreen } from '../features/account/screens/AccountScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -109,6 +112,9 @@ export function Navigation() {
         <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: t('reports.title') }} />
         <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: t('settings.title') }} />
         <Stack.Screen name="SetPin" component={SetPinScreen} options={{ title: t('lock.setTitle') }} />
+        <Stack.Screen name="SignIn" component={SignInScreen} options={{ title: t('account.signIn') }} />
+        <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} options={{ title: t('account.forgotTitle') }} />
+        <Stack.Screen name="Account" component={AccountScreen} options={{ title: t('account.title') }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

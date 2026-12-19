@@ -3,13 +3,13 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Avatar, BigButton, Card, Chips, EmptyState, Fab, Icon, Money, StatusBadge, Txt } from '../../../components';
 import { font, radius, spacing, touch, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { addMonthsKey, formatDate, monthEnd, monthKey, monthStart, todayISO } from '../../../lib/date';
+import { t } from '@mm/core/i18n';
+import { addMonthsKey, formatDate, monthEnd, monthKey, monthStart, todayISO } from '@mm/core/lib/date';
 import type { RootScreenProps } from '../../../app/types';
-import { allTenantDetails, listRooms, monthCollection, syncAllTenants, type RoomRow, type TenantDetail } from '../repo';
+import { allTenantDetails, listRooms, monthCollection, syncAllTenants, type RoomRow, type TenantDetail } from '@mm/core/features/rentals/repo';
 import { rescheduleRentReminders } from '../reminders';
 import { settingNumber, useSettings } from '../../settings/store';
-import { monthLabel } from '../../workers/format';
+import { monthLabel } from '@mm/core/features/workers/format';
 
 export function RentalsScreen({ navigation }: RootScreenProps<'Rentals'>) {
   const { c } = useTheme();

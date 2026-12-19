@@ -2,11 +2,11 @@ import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { BigButton, Chips, Field, Screen, Txt } from '../../../components';
 import { spacing } from '../../../theme';
-import { t } from '../../../i18n';
-import { toPaise, toRupees } from '../../../lib/money';
-import type { Scope } from '../../../db/types';
+import { t } from '@mm/core/i18n';
+import { toPaise, toRupees } from '@mm/core/lib/money';
+import type { Scope } from '@mm/core/db/types';
 import type { RootScreenProps } from '../../../app/types';
-import { deleteRoom, getRoom, saveRoom } from '../repo';
+import { deleteRoom, getRoom, saveRoom } from '@mm/core/features/rentals/repo';
 import { useScopeLabel } from '../../settings/useScopeLabel';
 
 export function RoomFormScreen({ route, navigation }: RootScreenProps<'RoomForm'>) {

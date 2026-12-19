@@ -2,13 +2,13 @@ import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { BigButton, Chips, DateField, Field, PhotoField, Screen, SearchBar, Sheet, Txt } from '../../../components';
 import { radius, spacing, touch, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { todayISO, type ISODate } from '../../../lib/date';
-import { toPaise, toRupees } from '../../../lib/money';
+import { t } from '@mm/core/i18n';
+import { todayISO, type ISODate } from '@mm/core/lib/date';
+import { toPaise, toRupees } from '@mm/core/lib/money';
 import type { RootScreenProps } from '../../../app/types';
-import { getTenant, listRooms, saveTenant, type RoomRow } from '../repo';
+import { getTenant, listRooms, saveTenant, type RoomRow } from '@mm/core/features/rentals/repo';
 import { rescheduleRentReminders } from '../reminders';
-import { listParties, type PartyRow } from '../../parties/repo';
+import { listParties, type PartyRow } from '@mm/core/features/parties/repo';
 
 export function TenantFormScreen({ route, navigation }: RootScreenProps<'TenantForm'>) {
   const id = route.params.tenantId;

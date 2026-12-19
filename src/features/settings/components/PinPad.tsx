@@ -2,8 +2,8 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import { Icon, Txt } from '../../../components';
 import { spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { PIN_LENGTH } from '../logic';
+import { t } from '@mm/core/i18n';
+import { PIN_LENGTH } from '@mm/core/features/settings/logic';
 
 /** Four dots and a big 3×4 number pad. `extra` fills the bottom-left key (e.g. fingerprint). */
 export function PinPad({ value, onChange, disabled, extra, onColor }: {

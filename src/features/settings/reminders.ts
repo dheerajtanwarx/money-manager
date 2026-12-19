@@ -1,8 +1,8 @@
 import { replaceReminders } from '../../lib/notifications';
-import { todayISO } from '../../lib/date';
-import { t } from '../../i18n';
+import { todayISO } from '@mm/core/lib/date';
+import { t } from '@mm/core/i18n';
 import { settingNumber, useSettings } from './store';
-import { nextSundays } from './logic';
+import { nextSundays } from '@mm/core/features/settings/logic';
 import { rescheduleEmiReminders } from '../emi/reminders';
 import { rescheduleRentReminders } from '../rentals/reminders';
 

@@ -2,13 +2,13 @@ import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { BigButton, Chips, DateField, Field, Screen, SwitchRow, Txt } from '../../../components';
 import { spacing } from '../../../theme';
-import { t } from '../../../i18n';
-import { todayISO, type ISODate } from '../../../lib/date';
-import { toPaise, toRupees } from '../../../lib/money';
-import type { Scope } from '../../../db/types';
+import { t } from '@mm/core/i18n';
+import { todayISO, type ISODate } from '@mm/core/lib/date';
+import { toPaise, toRupees } from '@mm/core/lib/money';
+import type { Scope } from '@mm/core/db/types';
 import type { RootScreenProps } from '../../../app/types';
-import { deleteWorker, getWorker, saveWorker } from '../repo';
-import type { SalaryType } from '../logic';
+import { deleteWorker, getWorker, saveWorker } from '@mm/core/features/workers/repo';
+import type { SalaryType } from '@mm/core/features/workers/logic';
 import { useScopeLabel } from '../../settings/useScopeLabel';
 
 export function WorkerFormScreen({ route, navigation }: RootScreenProps<'WorkerForm'>) {

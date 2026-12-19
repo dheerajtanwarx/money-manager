@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatINR, type Paise } from '../lib/money';
+import { formatINR, type Paise } from '@mm/core/lib/money';
 import { Txt, type TxtProps } from './Txt';
 import { font, useTheme } from '../theme';
 

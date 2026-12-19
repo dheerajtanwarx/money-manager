@@ -4,7 +4,7 @@ import { Txt } from './Txt';
 import { Money } from './Money';
 import { Icon, type IconName } from './Icon';
 import { spacing, useTheme } from '../theme';
-import type { Paise } from '../lib/money';
+import type { Paise } from '@mm/core/lib/money';
 
 /** One ledger line: optional round icon, title + subtitle, coloured amount on the right (green in / red out). */
 export function EntryRow({ title, subtitle, amount, direction, onPress, onLongPress, right, icon }: {

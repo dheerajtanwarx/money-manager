@@ -4,8 +4,8 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { Txt } from './Txt';
 import { Icon } from './Icon';
 import { radius, spacing, touch, useTheme } from '../theme';
-import { addDays, formatDate, todayISO, toISO, type ISODate } from '../lib/date';
-import { t } from '../i18n';
+import { addDays, formatDate, todayISO, toISO, type ISODate } from '@mm/core/lib/date';
+import { t } from '@mm/core/i18n';
 
 /** Date button showing DD/MM/YYYY with a calendar icon; optional Today / Yesterday shortcuts. */
 export function DateField({ value, onChange, label, shortcuts = true, compact = false }: {

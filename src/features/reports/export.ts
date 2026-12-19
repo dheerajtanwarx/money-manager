@@ -1,12 +1,12 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
-import { formatDate, todayISO, type ISODate } from '../../lib/date';
-import { formatINR, toRupees } from '../../lib/money';
-import { catName, t } from '../../i18n';
-import { toCsv, type MonthPoint, type Share, type ScopeTotals } from './logic';
-import type { ReportData } from './repo';
-import { monthLabel } from '../workers/format';
+import { formatDate, todayISO, type ISODate } from '@mm/core/lib/date';
+import { formatINR, toRupees } from '@mm/core/lib/money';
+import { catName, t } from '@mm/core/i18n';
+import { toCsv, type MonthPoint, type Share, type ScopeTotals } from '@mm/core/features/reports/logic';
+import type { ReportData } from '@mm/core/features/reports/repo';
+import { monthLabel } from '@mm/core/features/workers/format';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch] ?? ch));
 

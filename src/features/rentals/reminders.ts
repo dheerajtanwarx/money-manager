@@ -1,11 +1,11 @@
 import { replaceReminders, type Reminder } from '../../lib/notifications';
-import { addDays, formatDate, todayISO } from '../../lib/date';
-import { formatINR } from '../../lib/money';
-import { t } from '../../i18n';
+import { addDays, formatDate, todayISO } from '@mm/core/lib/date';
+import { formatINR } from '@mm/core/lib/money';
+import { t } from '@mm/core/i18n';
 import { getDb } from '../../db/client';
-import { DEFAULT_SETTINGS } from '../../db/defaults';
-import { allTenantDetails } from './repo';
-import { currentPeriod } from './logic';
+import { DEFAULT_SETTINGS } from '@mm/core/db/defaults';
+import { allTenantDetails } from '@mm/core/features/rentals/repo';
+import { currentPeriod } from '@mm/core/features/rentals/logic';
 
 async function setting(key: string): Promise<number> {
   const db = await getDb();

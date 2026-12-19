@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Money, Txt } from '../../../components';
 import { radius, spacing, useTheme } from '../../../theme';
-import { catName, t } from '../../../i18n';
-import { formatINR } from '../../../lib/money';
-import { niceMax, type MonthPoint, type Share } from '../logic';
-import { monthLabel } from '../../workers/format';
+import { catName, t } from '@mm/core/i18n';
+import { formatINR } from '@mm/core/lib/money';
+import { niceMax, type MonthPoint, type Share } from '@mm/core/features/reports/logic';
+import { monthLabel } from '@mm/core/features/workers/format';
 
 /**
  * Ranked horizontal bars (largest first, one hue) — easier to compare than pie slices.

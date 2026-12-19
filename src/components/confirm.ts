@@ -1,5 +1,5 @@
 import { Alert } from 'react-native';
-import { t } from '../i18n';
+import { t } from '@mm/core/i18n';
 
 /** Ask before destructive actions. Resolves true if the user confirmed. */
 export function confirmDelete(title?: string, body?: string): Promise<boolean> {

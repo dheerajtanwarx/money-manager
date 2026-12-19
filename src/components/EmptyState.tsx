@@ -4,7 +4,7 @@ import { Txt } from './Txt';
 import { Icon, type IconName } from './Icon';
 import { BigButton } from './BigButton';
 import { spacing, useTheme } from '../theme';
-import { t } from '../i18n';
+import { t } from '@mm/core/i18n';
 
 export function EmptyState({ title, message, actionLabel, onAction, icon = 'notebook-outline' }: { title?: string; message?: string; actionLabel?: string; onAction?: () => void; icon?: IconName }) {
   const { c, isDark } = useTheme();

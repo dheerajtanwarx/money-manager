@@ -2,13 +2,13 @@ import dayjs from 'dayjs';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
-import { t } from '../../i18n';
-import { todayISO } from '../../lib/date';
-import { exportData, restoreData, schemaVersion } from './backup';
+import { t } from '@mm/core/i18n';
+import { todayISO } from '@mm/core/lib/date';
+import { exportData, restoreData, schemaVersion } from '@mm/core/features/settings/backup';
 import {
   autoBackupFileName, autoBackupsToDelete, collectAttachments, folderLabel, isAutoBackupDue, parseBackup, remapAttachments,
   type AutoBackupFreq, type Backup,
-} from './logic';
+} from '@mm/core/features/settings/logic';
 import { useSettings } from './store';
 
 function ensureDir(dir: Directory): Directory {

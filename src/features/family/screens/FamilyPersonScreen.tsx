@@ -5,13 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import dayjs from 'dayjs';
 import { BigButton, Card, EmptyState, EntryRow, Money, StatusBadge, Txt, confirmDelete, useToast } from '../../../components';
 import { spacing, useTheme } from '../../../theme';
-import { t } from '../../../i18n';
-import { formatDate, monthKey } from '../../../lib/date';
-import { sumPaise } from '../../../lib/money';
+import { t } from '@mm/core/i18n';
+import { formatDate, monthKey } from '@mm/core/lib/date';
+import { sumPaise } from '@mm/core/lib/money';
 import type { RootScreenProps } from '../../../app/types';
-import { familyHistory, type FamilyEntry } from '../repo';
-import { deleteTx, restoreTx } from '../../expenses/repo';
-import { deleteEntry, deleteParty, restoreEntry } from '../../parties/repo';
+import { familyHistory, type FamilyEntry } from '@mm/core/features/family/repo';
+import { deleteTx, restoreTx } from '@mm/core/features/expenses/repo';
+import { deleteEntry, deleteParty, restoreEntry } from '@mm/core/features/parties/repo';
 import { LinkedNotes } from '../../notes/LinkedNotes';
 
 export function FamilyPersonScreen({ route, navigation }: RootScreenProps<'FamilyPerson'>) {
